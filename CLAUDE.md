@@ -45,6 +45,16 @@ Maintained by the tech lead (Serhan). Other team members do not edit this sectio
 - Vercel is live (preview on #34, production status success on `main`), #7 still open; production env vars not verified.
 - 2026-11-30: Serhan approved #13 (closed, card Done) and the #14 tokens (comment posted; #14 stays open for Layan's review). #15 sign-in step updated to email+password screens, no email link. Serhan asked the organizer about contacting school IT, answer pending.
 - Decided on 2026-11-30: the UI is bilingual (Turkish and English). Each author writes strings in their own language and the other language is added by us during PR review. Needs an i18n task and an AGENTS.md rule in its own PR. Batuhan cannot take part in this sprint; we are doing #15 in Figma: Serhan got a Figma Education membership on 2026-11-30 (needed for MCP write access per Figma docs); the connector still has to be connected.
+- PR #35 (sign-in fallback wording and notes, `Refs #10`) merged by Serhan on 2026-11-30.
+- 2026-11-30: #15 drawn by us in Figma (Education plan, MCP): https://www.figma.com/design/bh2sawSVVcmLw2kKeQxuBA/ pages "Giriş" (A-01 to A-04), "Profil" (P-01 to P-04), "Notlar" (N-01 to N-06), desktop only, Turkish, lo-fi with notes. Waiting for Serhan's review; not yet commented on #15 (check the share setting first).
+- Found while drawing: the security table lets only the applicant and listing owner read applications, so other students' verified contributions cannot be shown on a public profile. Decide before Sprint 1.
+- 2026-11-30: Serhan approved the #15 wireframes and shared the file as view-only; delivery comment posted on #15 (#15 still open until the link is shared in the group).
+- Layan reviewed the #14 tokens (comment landed on #15 by mistake) and approves, with one open question: `--accent` is green and shadcn uses it for hover backgrounds. Suggested: make `--accent` neutral, keep green in `--success`; then close #14.
+- #7 check: preview and `main` deploys succeed, no keys in the repo, but preview links redirect to Vercel login (Deployment Protection), so teammates may not be able to open them. Production env vars not verifiable from outside.
+- Public verified contributions: Serhan approved the fix on 2026-11-30; `docs/data-model.md` updated (`completed` applications readable by school accounts, `message` removed on completion, create/update guards). Sprint 1 rules and tests must implement it.
+- #14 closed on 2026-11-30 (card Done): tokens accepted as they are, `--accent` unchanged; Layan's comment on #15 counts as the review.
+- #15 closed on 2026-11-30 (card Done). Layan got the message about preview protection and env variables; answer pending.
+- Quarantine (2026-11-30): Melike asked for her verification email to be released and received it the next morning (from `civienta-dev`, marked unverified sender). This releases one message only; school IT still needs to allow the senders for `civienta-gdg` and `civienta-dev`.
 
 ### Org roles
 - `gdgoncampusisu` is the club's account, `vmhmtemin` is the club organizer (org owner). Neither writes code.
