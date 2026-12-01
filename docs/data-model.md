@@ -2,6 +2,7 @@
 
 Status: v1 reviewed and approved by Onuralp and Melike in the team chat (recorded 2026-11-22, S0-03).
 Update 2026-11-23: vector storage and read budget changed after the S0-10 decisions. Collections and links are unchanged, only fields and notes.
+Update 2026-12-02: skills and departments have an English `label` and a Turkish `labelTr`; four missing programs were added to `departments.json`. Slugs are unchanged.
 Update 2026-11-30: `completed` applications are readable by every signed-in school account, so verified contributions can appear on public profiles. Collections and links are unchanged.
 
 Collection names, document ids and the links between collections are fixed. Fields can change: update this file in the same PR that changes them, and Serhan approves.
@@ -10,7 +11,7 @@ Collection names, document ids and the links between collections are fixed. Fiel
 
 - Firestore is accessed only from `apps/web/src/features/*/api.ts`. The AI service uses the Admin SDK.
 - Skills, departments and courses are slugs from `shared/*.json`. Documents store slugs, never labels.
-- Each skill in `shared/skills.json` has `slug`, `label` and `category`. Categories are a fixed set: `frontend`, `backend`, `mobile`, `data-ai`, `design`, `devops`, `product`, `content-media`, `business`, `soft-skills`, `hardware`, `game-dev`. New skills can be added, but a slug never changes once in use.
+- Each skill in `shared/skills.json` has `slug`, `label` (English), `labelTr` (Turkish, the same text when the name is identical in both languages) and `category`. Each department in `shared/departments.json` has `slug`, `label` and `labelTr` the same way. The UI shows the label of the current language. Categories are a fixed set: `frontend`, `backend`, `mobile`, `data-ai`, `design`, `devops`, `product`, `content-media`, `business`, `soft-skills`, `hardware`, `game-dev`. New skills can be added, but a slug never changes once in use.
 - Timestamps are Firestore `Timestamp`. `createdAt` is set once, `updatedAt` on every change.
 - Vectors live in separate collections so normal reads never download them and clients never see them.
 - Firestore is schemaless, so adding a field is cheap. Renaming or removing one needs a note in the PR and a reseed.

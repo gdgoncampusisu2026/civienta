@@ -3,8 +3,8 @@
 import { Search, X } from "lucide-react";
 import { useId, useState } from "react";
 import { interpolate } from "@/i18n/interpolate";
-import { useMessages } from "@/i18n/provider";
-import { allSkills, skillLabel } from "./options";
+import { useLocale, useMessages } from "@/i18n/provider";
+import { allSkills, localizedSkillName, skillLabel } from "./options";
 
 type SkillPickerProps = {
   value: string[];
@@ -28,6 +28,7 @@ export function SkillPicker({
   exclude = [],
 }: SkillPickerProps) {
   const t = useMessages().listings;
+  const locale = useLocale();
   const [search, setSearch] = useState("");
   const listId = useId();
   const term = normalize(search.trim());
@@ -39,7 +40,9 @@ export function SkillPicker({
           (skill) =>
             !value.includes(skill.slug) &&
             !exclude.includes(skill.slug) &&
-            normalize(skill.label).includes(term),
+            // İki dilde de aranır: Türkçe arayüzde "react", İngilizce arayüzde "veri" de bulunur.
+            (normalize(skill.label).includes(term) ||
+              normalize(skill.labelTr).includes(term)),
         )
         .slice(0, 8)
     : [];
@@ -78,7 +81,7 @@ export function SkillPicker({
                   onClick={() => add(skill.slug)}
                   className="w-full px-3 py-1.5 text-left hover:bg-muted"
                 >
-                  {skill.label}
+                  {localizedSkillName(skill, locale)}
                 </button>
               </li>
             ))}
@@ -99,10 +102,10 @@ export function SkillPicker({
                 onClick={() => onChange(value.filter((item) => item !== slug))}
                 className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground hover:bg-primary/80"
                 aria-label={interpolate(t.skillPicker.remove, {
-                  skill: skillLabel(slug),
+                  skill: skillLabel(slug, locale),
                 })}
               >
-                {skillLabel(slug)}
+                {skillLabel(slug, locale)}
                 <X className="size-3" />
               </button>
             </li>

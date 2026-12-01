@@ -2,436 +2,523 @@
   {
     "slug": "html-css",
     "label": "HTML/CSS",
+    "labelTr": "HTML/CSS",
     "category": "frontend"
   },
   {
     "slug": "javascript",
     "label": "JavaScript",
+    "labelTr": "JavaScript",
     "category": "frontend"
   },
   {
     "slug": "typescript",
     "label": "TypeScript",
+    "labelTr": "TypeScript",
     "category": "frontend"
   },
   {
     "slug": "react",
     "label": "React",
+    "labelTr": "React",
     "category": "frontend"
   },
   {
     "slug": "next-js",
     "label": "Next.js",
+    "labelTr": "Next.js",
     "category": "frontend"
   },
   {
     "slug": "vue-js",
     "label": "Vue.js",
+    "labelTr": "Vue.js",
     "category": "frontend"
   },
   {
     "slug": "tailwind-css",
     "label": "Tailwind CSS",
+    "labelTr": "Tailwind CSS",
     "category": "frontend"
   },
   {
     "slug": "web-accessibility",
-    "label": "Web Erişilebilirliği",
+    "label": "Web Accessibility",
+    "labelTr": "Web Erişilebilirliği",
     "category": "frontend"
   },
   {
     "slug": "wordpress",
     "label": "WordPress",
+    "labelTr": "WordPress",
     "category": "frontend"
   },
   {
     "slug": "python",
     "label": "Python",
+    "labelTr": "Python",
     "category": "backend"
   },
   {
     "slug": "java",
     "label": "Java",
+    "labelTr": "Java",
     "category": "backend"
   },
   {
     "slug": "c-sharp",
     "label": "C#",
+    "labelTr": "C#",
     "category": "backend"
   },
   {
     "slug": "node-js",
     "label": "Node.js",
+    "labelTr": "Node.js",
     "category": "backend"
   },
   {
     "slug": "sql",
     "label": "SQL",
+    "labelTr": "SQL",
     "category": "backend"
   },
   {
     "slug": "rest-api",
     "label": "REST API",
+    "labelTr": "REST API",
     "category": "backend"
   },
   {
     "slug": "firebase",
     "label": "Firebase",
+    "labelTr": "Firebase",
     "category": "backend"
   },
   {
     "slug": "fastapi",
     "label": "FastAPI",
+    "labelTr": "FastAPI",
     "category": "backend"
   },
   {
     "slug": "c-cpp",
     "label": "C/C++",
+    "labelTr": "C/C++",
     "category": "backend"
   },
   {
     "slug": "flutter",
     "label": "Flutter",
+    "labelTr": "Flutter",
     "category": "mobile"
   },
   {
     "slug": "react-native",
     "label": "React Native",
+    "labelTr": "React Native",
     "category": "mobile"
   },
   {
     "slug": "swift-ios",
     "label": "Swift (iOS)",
+    "labelTr": "Swift (iOS)",
     "category": "mobile"
   },
   {
     "slug": "kotlin-android",
     "label": "Kotlin (Android)",
+    "labelTr": "Kotlin (Android)",
     "category": "mobile"
   },
   {
     "slug": "data-analysis",
-    "label": "Veri Analizi",
+    "label": "Data Analysis",
+    "labelTr": "Veri Analizi",
     "category": "data-ai"
   },
   {
     "slug": "data-visualization",
-    "label": "Veri Görselleştirme",
+    "label": "Data Visualization",
+    "labelTr": "Veri Görselleştirme",
     "category": "data-ai"
   },
   {
     "slug": "excel",
     "label": "Excel",
+    "labelTr": "Excel",
     "category": "data-ai"
   },
   {
     "slug": "power-bi",
     "label": "Power BI",
+    "labelTr": "Power BI",
     "category": "data-ai"
   },
   {
     "slug": "statistics",
-    "label": "İstatistik",
+    "label": "Statistics",
+    "labelTr": "İstatistik",
     "category": "data-ai"
   },
   {
     "slug": "machine-learning",
-    "label": "Makine Öğrenmesi",
+    "label": "Machine Learning",
+    "labelTr": "Makine Öğrenmesi",
     "category": "data-ai"
   },
   {
     "slug": "deep-learning",
-    "label": "Derin Öğrenme",
+    "label": "Deep Learning",
+    "labelTr": "Derin Öğrenme",
     "category": "data-ai"
   },
   {
     "slug": "nlp",
-    "label": "Doğal Dil İşleme",
+    "label": "Natural Language Processing",
+    "labelTr": "Doğal Dil İşleme",
     "category": "data-ai"
   },
   {
     "slug": "computer-vision",
-    "label": "Bilgisayarlı Görü",
+    "label": "Computer Vision",
+    "labelTr": "Bilgisayarlı Görü",
     "category": "data-ai"
   },
   {
     "slug": "prompt-engineering",
-    "label": "Prompt Mühendisliği",
+    "label": "Prompt Engineering",
+    "labelTr": "Prompt Mühendisliği",
     "category": "data-ai"
   },
   {
     "slug": "ui-design",
-    "label": "Arayüz Tasarımı (UI)",
+    "label": "UI Design",
+    "labelTr": "Arayüz Tasarımı (UI)",
     "category": "design"
   },
   {
     "slug": "ux-research",
-    "label": "Kullanıcı Araştırması (UX)",
+    "label": "UX Research",
+    "labelTr": "Kullanıcı Araştırması (UX)",
     "category": "design"
   },
   {
     "slug": "figma",
     "label": "Figma",
+    "labelTr": "Figma",
     "category": "design"
   },
   {
     "slug": "prototyping",
-    "label": "Prototipleme",
+    "label": "Prototyping",
+    "labelTr": "Prototipleme",
     "category": "design"
   },
   {
     "slug": "graphic-design",
-    "label": "Grafik Tasarım",
+    "label": "Graphic Design",
+    "labelTr": "Grafik Tasarım",
     "category": "design"
   },
   {
     "slug": "canva",
     "label": "Canva",
+    "labelTr": "Canva",
     "category": "design"
   },
   {
     "slug": "adobe-photoshop",
     "label": "Adobe Photoshop",
+    "labelTr": "Adobe Photoshop",
     "category": "design"
   },
   {
     "slug": "presentation-design",
-    "label": "Sunum Tasarımı",
+    "label": "Presentation Design",
+    "labelTr": "Sunum Tasarımı",
     "category": "design"
   },
   {
     "slug": "brand-identity",
-    "label": "Marka Kimliği",
+    "label": "Brand Identity",
+    "labelTr": "Marka Kimliği",
     "category": "design"
   },
   {
     "slug": "git",
     "label": "Git",
+    "labelTr": "Git",
     "category": "devops"
   },
   {
     "slug": "docker",
     "label": "Docker",
+    "labelTr": "Docker",
     "category": "devops"
   },
   {
     "slug": "ci-cd",
     "label": "CI/CD",
+    "labelTr": "CI/CD",
     "category": "devops"
   },
   {
     "slug": "linux",
     "label": "Linux",
+    "labelTr": "Linux",
     "category": "devops"
   },
   {
     "slug": "cloud-computing",
-    "label": "Bulut Bilişim",
+    "label": "Cloud Computing",
+    "labelTr": "Bulut Bilişim",
     "category": "devops"
   },
   {
     "slug": "software-testing",
-    "label": "Yazılım Testi",
+    "label": "Software Testing",
+    "labelTr": "Yazılım Testi",
     "category": "devops"
   },
   {
     "slug": "cybersecurity",
-    "label": "Siber Güvenlik",
+    "label": "Cybersecurity",
+    "labelTr": "Siber Güvenlik",
     "category": "devops"
   },
   {
     "slug": "product-management",
-    "label": "Ürün Yönetimi",
+    "label": "Product Management",
+    "labelTr": "Ürün Yönetimi",
     "category": "product"
   },
   {
     "slug": "project-management",
-    "label": "Proje Yönetimi",
+    "label": "Project Management",
+    "labelTr": "Proje Yönetimi",
     "category": "product"
   },
   {
     "slug": "agile-scrum",
     "label": "Agile/Scrum",
+    "labelTr": "Agile/Scrum",
     "category": "product"
   },
   {
     "slug": "requirements-analysis",
-    "label": "Gereksinim Analizi",
+    "label": "Requirements Analysis",
+    "labelTr": "Gereksinim Analizi",
     "category": "product"
   },
   {
     "slug": "no-code-tools",
-    "label": "No-Code Araçları",
+    "label": "No-Code Tools",
+    "labelTr": "No-Code Araçları",
     "category": "product"
   },
   {
     "slug": "content-writing",
-    "label": "İçerik Yazarlığı",
+    "label": "Content Writing",
+    "labelTr": "İçerik Yazarlığı",
     "category": "content-media"
   },
   {
     "slug": "copywriting",
-    "label": "Reklam Metni Yazarlığı",
+    "label": "Copywriting",
+    "labelTr": "Reklam Metni Yazarlığı",
     "category": "content-media"
   },
   {
     "slug": "social-media-management",
-    "label": "Sosyal Medya Yönetimi",
+    "label": "Social Media Management",
+    "labelTr": "Sosyal Medya Yönetimi",
     "category": "content-media"
   },
   {
     "slug": "photography",
-    "label": "Fotoğrafçılık",
+    "label": "Photography",
+    "labelTr": "Fotoğrafçılık",
     "category": "content-media"
   },
   {
     "slug": "video-editing",
-    "label": "Video Kurgu",
+    "label": "Video Editing",
+    "labelTr": "Video Kurgu",
     "category": "content-media"
   },
   {
     "slug": "podcast-production",
-    "label": "Podcast Prodüksiyonu",
+    "label": "Podcast Production",
+    "labelTr": "Podcast Prodüksiyonu",
     "category": "content-media"
   },
   {
     "slug": "translation",
-    "label": "Çeviri",
+    "label": "Translation",
+    "labelTr": "Çeviri",
     "category": "content-media"
   },
   {
     "slug": "seo",
     "label": "SEO",
+    "labelTr": "SEO",
     "category": "content-media"
   },
   {
     "slug": "technical-writing",
-    "label": "Teknik Yazarlık",
+    "label": "Technical Writing",
+    "labelTr": "Teknik Yazarlık",
     "category": "content-media"
   },
   {
     "slug": "marketing",
-    "label": "Pazarlama",
+    "label": "Marketing",
+    "labelTr": "Pazarlama",
     "category": "business"
   },
   {
     "slug": "digital-marketing",
-    "label": "Dijital Pazarlama",
+    "label": "Digital Marketing",
+    "labelTr": "Dijital Pazarlama",
     "category": "business"
   },
   {
     "slug": "market-research",
-    "label": "Pazar Araştırması",
+    "label": "Market Research",
+    "labelTr": "Pazar Araştırması",
     "category": "business"
   },
   {
     "slug": "sales",
-    "label": "Satış",
+    "label": "Sales",
+    "labelTr": "Satış",
     "category": "business"
   },
   {
     "slug": "entrepreneurship",
-    "label": "Girişimcilik",
+    "label": "Entrepreneurship",
+    "labelTr": "Girişimcilik",
     "category": "business"
   },
   {
     "slug": "business-development",
-    "label": "İş Geliştirme",
+    "label": "Business Development",
+    "labelTr": "İş Geliştirme",
     "category": "business"
   },
   {
     "slug": "sponsorship-fundraising",
-    "label": "Sponsorluk ve Bağış Toplama",
+    "label": "Sponsorship and Fundraising",
+    "labelTr": "Sponsorluk ve Bağış Toplama",
     "category": "business"
   },
   {
     "slug": "financial-analysis",
-    "label": "Finansal Analiz",
+    "label": "Financial Analysis",
+    "labelTr": "Finansal Analiz",
     "category": "business"
   },
   {
     "slug": "budgeting",
-    "label": "Bütçe Yönetimi",
+    "label": "Budgeting",
+    "labelTr": "Bütçe Yönetimi",
     "category": "business"
   },
   {
     "slug": "event-management",
-    "label": "Etkinlik Yönetimi",
+    "label": "Event Management",
+    "labelTr": "Etkinlik Yönetimi",
     "category": "business"
   },
   {
     "slug": "community-management",
-    "label": "Topluluk Yönetimi",
+    "label": "Community Management",
+    "labelTr": "Topluluk Yönetimi",
     "category": "business"
   },
   {
     "slug": "public-relations",
-    "label": "Halkla İlişkiler",
+    "label": "Public Relations",
+    "labelTr": "Halkla İlişkiler",
     "category": "business"
   },
   {
     "slug": "pitching",
-    "label": "Yatırımcı Sunumu (Pitch)",
+    "label": "Investor Pitching",
+    "labelTr": "Yatırımcı Sunumu (Pitch)",
     "category": "business"
   },
   {
     "slug": "communication",
-    "label": "İletişim",
+    "label": "Communication",
+    "labelTr": "İletişim",
     "category": "soft-skills"
   },
   {
     "slug": "teamwork",
-    "label": "Takım Çalışması",
+    "label": "Teamwork",
+    "labelTr": "Takım Çalışması",
     "category": "soft-skills"
   },
   {
     "slug": "leadership",
-    "label": "Liderlik",
+    "label": "Leadership",
+    "labelTr": "Liderlik",
     "category": "soft-skills"
   },
   {
     "slug": "public-speaking",
-    "label": "Topluluk Önünde Konuşma",
+    "label": "Public Speaking",
+    "labelTr": "Topluluk Önünde Konuşma",
     "category": "soft-skills"
   },
   {
     "slug": "time-management",
-    "label": "Zaman Yönetimi",
+    "label": "Time Management",
+    "labelTr": "Zaman Yönetimi",
     "category": "soft-skills"
   },
   {
     "slug": "problem-solving",
-    "label": "Problem Çözme",
+    "label": "Problem Solving",
+    "labelTr": "Problem Çözme",
     "category": "soft-skills"
   },
   {
     "slug": "creativity",
-    "label": "Yaratıcılık",
+    "label": "Creativity",
+    "labelTr": "Yaratıcılık",
     "category": "soft-skills"
   },
   {
     "slug": "teaching",
-    "label": "Eğitmenlik",
+    "label": "Teaching",
+    "labelTr": "Eğitmenlik",
     "category": "soft-skills"
   },
   {
     "slug": "embedded-systems",
-    "label": "Gömülü Sistemler ve IoT",
+    "label": "Embedded Systems and IoT",
+    "labelTr": "Gömülü Sistemler ve IoT",
     "category": "hardware"
   },
   {
     "slug": "arduino",
     "label": "Arduino",
+    "labelTr": "Arduino",
     "category": "hardware"
   },
   {
     "slug": "game-development",
-    "label": "Oyun Geliştirme",
+    "label": "Game Development",
+    "labelTr": "Oyun Geliştirme",
     "category": "game-dev"
   },
   {
     "slug": "unity",
     "label": "Unity",
+    "labelTr": "Unity",
     "category": "game-dev"
   }
 ]
