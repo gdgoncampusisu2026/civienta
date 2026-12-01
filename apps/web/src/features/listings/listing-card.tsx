@@ -58,7 +58,7 @@ export function ListingCard({ listing, now, href }: ListingCardProps) {
         <ul className="flex flex-wrap gap-1.5">
           {shownSkills.map((slug) => (
             <li key={slug} className="rounded-full border px-2 py-0.5 text-xs">
-              {skillLabel(slug)}
+              {skillLabel(slug, locale)}
             </li>
           ))}
           {hiddenCount > 0 && (

@@ -1,18 +1,27 @@
 import skills from "../../../../../shared/skills.json";
-import type { Messages } from "@/i18n/config";
+import type { Locale, Messages } from "@/i18n/config";
 import type { Duration, OwnerType } from "./types";
 
 // Beceri listesi koda gömülmez, shared/skills.json'dan okunur (AGENTS.md).
-export type Skill = { slug: string; label: string; category: string };
+export type Skill = {
+  slug: string;
+  label: string; // İngilizce
+  labelTr: string; // Türkçe
+  category: string;
+};
 export const allSkills: Skill[] = skills;
 
-const skillLabels = new Map(
-  allSkills.map((skill) => [skill.slug, skill.label]),
-);
+const skillsBySlug = new Map(allSkills.map((skill) => [skill.slug, skill]));
+
+// Seçilen dile göre ad: Türkçede `labelTr`, İngilizcede `label`.
+export function localizedSkillName(skill: Skill, locale: Locale): string {
+  return locale === "tr" ? skill.labelTr : skill.label;
+}
 
 // Listede olmayan bir slug gelirse slug'ın kendisi gösterilir.
-export function skillLabel(slug: string): string {
-  return skillLabels.get(slug) ?? slug;
+export function skillLabel(slug: string, locale: Locale): string {
+  const skill = skillsBySlug.get(slug);
+  return skill ? localizedSkillName(skill, locale) : slug;
 }
 
 export const ownerTypes: OwnerType[] = ["startup", "club", "social"];

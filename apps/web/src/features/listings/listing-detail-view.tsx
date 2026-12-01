@@ -251,6 +251,7 @@ function Fact({
 }
 
 function SkillSection({ title, skills }: { title: string; skills: string[] }) {
+  const locale = useLocale();
   if (skills.length === 0) return null;
   return (
     <section className="space-y-2">
@@ -258,7 +259,7 @@ function SkillSection({ title, skills }: { title: string; skills: string[] }) {
       <ul className="flex flex-wrap gap-1.5">
         {skills.map((slug) => (
           <li key={slug} className="rounded-full border px-2.5 py-0.5 text-xs">
-            {skillLabel(slug)}
+            {skillLabel(slug, locale)}
           </li>
         ))}
       </ul>

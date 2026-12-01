@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { interpolate } from "@/i18n/interpolate";
-import { useMessages } from "@/i18n/provider";
+import { useLocale, useMessages } from "@/i18n/provider";
 import { getOpenListings, isQuotaError, type ListingCursor } from "./api";
 import { ListingCard } from "./listing-card";
 import { ListingFilters } from "./listing-filters";
@@ -297,6 +297,7 @@ function ActiveFilters({
   onChange: (next: Filters) => void;
 }) {
   const t = useMessages().listings;
+  const locale = useLocale();
   const chips: { key: string; label: string; next: Filters }[] = [];
   if (filters.ownerType) {
     chips.push({
@@ -315,7 +316,7 @@ function ActiveFilters({
   for (const slug of filters.skills) {
     chips.push({
       key: slug,
-      label: skillLabel(slug),
+      label: skillLabel(slug, locale),
       next: {
         ...filters,
         skills: filters.skills.filter((item) => item !== slug),
