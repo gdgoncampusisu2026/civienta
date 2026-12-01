@@ -2,6 +2,8 @@
 
 import { Search, X } from "lucide-react";
 import { useId, useState } from "react";
+import { interpolate } from "@/i18n/interpolate";
+import { useMessages } from "@/i18n/provider";
 import { allSkills, skillLabel } from "./options";
 
 type SkillPickerProps = {
@@ -12,6 +14,11 @@ type SkillPickerProps = {
   exclude?: string[];
 };
 
+// Aramada büyük/küçük harf ve Türkçe i/ı farkı yok sayılır: "fastapi" yazınca "FastAPI" bulunur.
+function normalize(text: string): string {
+  return text.toLocaleLowerCase("tr").replaceAll("ı", "i");
+}
+
 // Beceriler yalnız shared/skills.json'dan seçilir; serbest metin girilmez.
 export function SkillPicker({
   value,
@@ -20,9 +27,10 @@ export function SkillPicker({
   placeholder,
   exclude = [],
 }: SkillPickerProps) {
+  const t = useMessages().listings;
   const [search, setSearch] = useState("");
   const listId = useId();
-  const term = search.trim().toLocaleLowerCase("tr");
+  const term = normalize(search.trim());
   const full = value.length >= max;
 
   const suggestions = term
@@ -31,7 +39,7 @@ export function SkillPicker({
           (skill) =>
             !value.includes(skill.slug) &&
             !exclude.includes(skill.slug) &&
-            skill.label.toLocaleLowerCase("tr").includes(term),
+            normalize(skill.label).includes(term),
         )
         .slice(0, 8)
     : [];
@@ -51,8 +59,8 @@ export function SkillPicker({
           onChange={(event) => setSearch(event.target.value)}
           placeholder={
             full
-              ? `En fazla ${max} beceri`
-              : (placeholder ?? "Beceri ara (ör. React)")
+              ? interpolate(t.skillPicker.max, { max })
+              : (placeholder ?? t.skillPicker.placeholder)
           }
           disabled={full}
           aria-controls={listId}
@@ -78,7 +86,7 @@ export function SkillPicker({
         )}
         {term && suggestions.length === 0 && (
           <p className="mt-1 text-xs text-muted-foreground">
-            Eşleşen beceri yok.
+            {t.skillPicker.none}
           </p>
         )}
       </div>
@@ -90,7 +98,9 @@ export function SkillPicker({
                 type="button"
                 onClick={() => onChange(value.filter((item) => item !== slug))}
                 className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground hover:bg-primary/80"
-                aria-label={`${skillLabel(slug)} becerisini kaldır`}
+                aria-label={interpolate(t.skillPicker.remove, {
+                  skill: skillLabel(slug),
+                })}
               >
                 {skillLabel(slug)}
                 <X className="size-3" />

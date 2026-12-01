@@ -4,10 +4,17 @@ import { Inbox, Plus, Search, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { interpolate } from "@/i18n/interpolate";
+import { useMessages } from "@/i18n/provider";
 import { getOpenListings, isQuotaError, type ListingCursor } from "./api";
 import { ListingCard } from "./listing-card";
 import { ListingFilters } from "./listing-filters";
-import { durationShortLabel, ownerTypeLabel, skillLabel } from "./options";
+import {
+  durationShortLabel,
+  ownerTypeLabel,
+  pageSize,
+  skillLabel,
+} from "./options";
 import { StatePanel } from "./state-panel";
 import {
   emptyFilters,
@@ -43,6 +50,7 @@ function hasFilters(filters: Filters): boolean {
 }
 
 export function ListingsView() {
+  const t = useMessages().listings;
   const [draft, setDraft] = useState<Filters>(emptyFilters);
   const [applied, setApplied] = useState<Filters>(emptyFilters);
   const [reloadKey, setReloadKey] = useState(0);
@@ -114,14 +122,11 @@ export function ListingsView() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">İlanlar</h1>
-          <p className="text-sm text-muted-foreground">
-            Kampüsteki girişim, kulüp ve sosyal sorumluluk projelerine
-            becerilerinle katıl.
-          </p>
+          <h1 className="text-2xl font-semibold">{t.title}</h1>
+          <p className="text-sm text-muted-foreground">{t.subtitle}</p>
         </div>
         <Link href="/listings/new" className={buttonVariants()}>
-          <Plus /> İlan oluştur
+          <Plus /> {t.create}
         </Link>
       </header>
 
@@ -166,10 +171,12 @@ function ListingsContent({
   onClear,
   onLoadMore,
 }: ListingsContentProps) {
+  const t = useMessages().listings;
+
   if (state.status === "loading") {
     return (
       <p className="py-14 text-center text-sm text-muted-foreground">
-        İlanlar yükleniyor…
+        {t.list.loading}
       </p>
     );
   }
@@ -182,21 +189,21 @@ function ListingsContent({
     return filtered ? (
       <StatePanel
         icon={Search}
-        title="Filtrelerinle eşleşen ilan yok"
-        description="Farklı beceriler seçmeyi ya da süre ve tür filtrelerini genişletmeyi dene."
+        title={t.list.noMatchTitle}
+        description={t.list.noMatchDescription}
       >
         <Button variant="outline" onClick={onClear}>
-          Filtreleri temizle
+          {t.filters.clearAll}
         </Button>
       </StatePanel>
     ) : (
       <StatePanel
         icon={Inbox}
-        title="Henüz ilan yok"
-        description="Kampüste henüz yayınlanmış bir ilan bulunmuyor. Girişimin, kulübün ya da projen için ilk ilanı sen oluşturabilirsin."
+        title={t.list.emptyTitle}
+        description={t.list.emptyDescription}
       >
         <Link href="/listings/new" className={buttonVariants()}>
-          <Plus /> İlk ilanı oluştur
+          <Plus /> {t.createFirst}
         </Link>
       </StatePanel>
     );
@@ -222,9 +229,7 @@ function ListingsContent({
           className="flex items-center justify-center gap-2 text-sm text-destructive"
         >
           <TriangleAlert className="size-4" aria-hidden />
-          {state.moreError === "quota"
-            ? "Bugünlük limit doldu, daha fazla ilan yüklenemedi. Yüklenen ilanlar duruyor."
-            : "Daha fazla ilan yüklenemedi."}
+          {state.moreError === "quota" ? t.list.moreQuota : t.list.moreFailed}
         </p>
       )}
 
@@ -236,13 +241,13 @@ function ListingsContent({
             disabled={state.loadingMore}
           >
             {state.loadingMore
-              ? "Yükleniyor…"
+              ? t.loadingShort
               : state.moreError
-                ? "Tekrar dene"
-                : "Daha fazla göster"}
+                ? t.retry
+                : t.list.loadMore}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Her seferinde 10 ilan yüklenir
+            {interpolate(t.list.loadMoreHint, { n: pageSize })}
           </p>
         </div>
       )}
@@ -257,27 +262,28 @@ function ErrorPanel({
   kind: ErrorKind;
   onRetry: () => void;
 }) {
+  const t = useMessages().listings;
   return kind === "quota" ? (
     <StatePanel
       icon={TriangleAlert}
-      title="Bugünlük limit doldu"
-      description="Civienta ücretsiz plandaki günlük okuma limitine ulaştı. İlanlar yaklaşık 11:00'de (İstanbul saati) yeniden yüklenebilecek. Verilerin güvende; bu geçici bir durum."
+      title={t.list.quotaTitle}
+      description={t.list.quotaDescription}
     >
       <Button variant="outline" onClick={onRetry}>
-        Tekrar dene
+        {t.retry}
       </Button>
       <Link href="/" className={buttonVariants({ variant: "ghost" })}>
-        Ana sayfaya dön
+        {t.backHome}
       </Link>
     </StatePanel>
   ) : (
     <StatePanel
       icon={TriangleAlert}
-      title="İlanlar yüklenemedi"
-      description="Bir sorun oluştu. Bağlantını kontrol edip tekrar dene."
+      title={t.list.failedTitle}
+      description={t.list.failedDescription}
     >
       <Button variant="outline" onClick={onRetry}>
-        Tekrar dene
+        {t.retry}
       </Button>
     </StatePanel>
   );
@@ -290,18 +296,19 @@ function ActiveFilters({
   filters: Filters;
   onChange: (next: Filters) => void;
 }) {
+  const t = useMessages().listings;
   const chips: { key: string; label: string; next: Filters }[] = [];
   if (filters.ownerType) {
     chips.push({
       key: "ownerType",
-      label: ownerTypeLabel(filters.ownerType),
+      label: ownerTypeLabel(t, filters.ownerType),
       next: { ...filters, ownerType: null },
     });
   }
   if (filters.duration) {
     chips.push({
       key: "duration",
-      label: durationShortLabel(filters.duration),
+      label: durationShortLabel(t, filters.duration),
       next: { ...filters, duration: null },
     });
   }
@@ -318,20 +325,22 @@ function ActiveFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-muted-foreground">Aktif filtreler:</span>
+      <span className="text-muted-foreground">{t.filters.active}</span>
       {chips.map((chip) => (
         <button
           key={chip.key}
           type="button"
           onClick={() => onChange(chip.next)}
           className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-primary-foreground hover:bg-primary/80"
-          aria-label={`${chip.label} filtresini kaldır`}
+          aria-label={interpolate(t.filters.remove, { label: chip.label })}
         >
           {chip.label}
           <X className="size-3" />
         </button>
       ))}
-      <span className="ml-auto text-muted-foreground">En yeni önce</span>
+      <span className="ml-auto text-muted-foreground">
+        {t.filters.newestFirst}
+      </span>
     </div>
   );
 }

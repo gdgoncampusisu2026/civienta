@@ -1,4 +1,5 @@
 import skills from "../../../../../shared/skills.json";
+import type { Messages } from "@/i18n/config";
 import type { Duration, OwnerType } from "./types";
 
 // Beceri listesi koda gömülmez, shared/skills.json'dan okunur (AGENTS.md).
@@ -14,45 +15,37 @@ export function skillLabel(slug: string): string {
   return skillLabels.get(slug) ?? slug;
 }
 
-export const ownerTypeOptions: {
-  value: OwnerType;
-  label: string;
-  hint: string;
-}[] = [
-  {
-    value: "startup",
-    label: "Girişim",
-    hint: "Kampüs girişimi veya öğrenci startup'ı",
-  },
-  { value: "club", label: "Kulüp", hint: "Öğrenci kulübü veya topluluk" },
-  {
-    value: "social",
-    label: "Sosyal sorumluluk",
-    hint: "Gönüllülük veya sosyal proje",
-  },
-];
+export const ownerTypes: OwnerType[] = ["startup", "club", "social"];
+export const durations: Duration[] = ["short", "semester", "long"];
 
-export const durationOptions: { value: Duration; label: string }[] = [
-  { value: "short", label: "Kısa (1 aydan az)" },
-  { value: "semester", label: "Dönemlik" },
-  { value: "long", label: "Uzun dönem" },
-];
+// Etiketler ve ipuçları src/i18n/messages/*.json içindeki `listings` grubundadır.
+export type ListingMessages = Messages["listings"];
 
-export function ownerTypeLabel(value: OwnerType): string {
+// Beklenmeyen bir değer gelirse değerin kendisi gösterilir.
+export function ownerTypeLabel(t: ListingMessages, value: OwnerType): string {
   return (
-    ownerTypeOptions.find((option) => option.value === value)?.label ?? value
+    (t.ownerType as Record<string, { label: string }>)[value]?.label ?? value
   );
 }
 
-export function durationLabel(value: Duration): string {
+export function ownerTypeHint(t: ListingMessages, value: OwnerType): string {
+  return (t.ownerType as Record<string, { hint: string }>)[value]?.hint ?? "";
+}
+
+export function durationLabel(t: ListingMessages, value: Duration): string {
   return (
-    durationOptions.find((option) => option.value === value)?.label ?? value
+    (t.duration as Record<string, { label: string }>)[value]?.label ?? value
   );
 }
 
 // Kartlarda ve detayda kısa süre adı ("Kısa" gibi) gösterilir.
-export function durationShortLabel(value: Duration): string {
-  return durationLabel(value).replace(/ \(.*\)$/, "");
+export function durationShortLabel(
+  t: ListingMessages,
+  value: Duration,
+): string {
+  return (
+    (t.duration as Record<string, { short: string }>)[value]?.short ?? value
+  );
 }
 
 // Firestore `array-contains-any` en fazla 30 değer kabul eder; arayüzde daha az tutuyoruz.

@@ -15,5 +15,173 @@
   "home": {
     "subtitle": "Sprint 0 base skeleton.",
     "getStarted": "Get Started"
+  },
+  "listings": {
+    "title": "Listings",
+    "subtitle": "Join startups, clubs and social projects on campus with your skills.",
+    "create": "Create listing",
+    "createFirst": "Create the first listing",
+    "backToListings": "Back to listings",
+    "backHome": "Back to home",
+    "retry": "Try again",
+    "loadingShort": "Loading…",
+    "ownerType": {
+      "startup": {
+        "label": "Startup",
+        "hint": "A campus startup or student venture"
+      },
+      "club": {
+        "label": "Club",
+        "hint": "A student club or community"
+      },
+      "social": {
+        "label": "Social responsibility",
+        "hint": "Volunteering or a social project"
+      }
+    },
+    "duration": {
+      "short": {
+        "label": "Short (under 1 month)",
+        "short": "Short"
+      },
+      "semester": {
+        "label": "One semester",
+        "short": "Semester"
+      },
+      "long": {
+        "label": "Long term",
+        "short": "Long term"
+      }
+    },
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "draft": "Draft",
+      "expired": "Expired"
+    },
+    "time": {
+      "justNow": "just now",
+      "today": "today",
+      "published": "published {time}"
+    },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear",
+      "apply": "Apply filters",
+      "clearAll": "Clear filters",
+      "type": "Type",
+      "duration": "Duration",
+      "skills": "Skills",
+      "skillsHint": "Listings that ask for at least one of your selected skills are shown.",
+      "all": "All",
+      "active": "Active filters:",
+      "remove": "Remove filter {label}",
+      "newestFirst": "Newest first"
+    },
+    "skillPicker": {
+      "max": "At most {max} skills",
+      "placeholder": "Search a skill (e.g. React)",
+      "addPlaceholder": "Search and add a skill",
+      "none": "No matching skill.",
+      "remove": "Remove skill {skill}"
+    },
+    "card": {
+      "titleFallback": "Listing title",
+      "orgFallback": "Organization name",
+      "duration": "Duration",
+      "weeklyHours": "Weekly hours",
+      "slots": "Open spots",
+      "deadline": "Application deadline",
+      "hoursPerWeek": "{n} h/week",
+      "people": "{n} people",
+      "until": "Until {date}",
+      "noDeadline": "No deadline"
+    },
+    "list": {
+      "loading": "Loading listings…",
+      "noMatchTitle": "No listings match your filters",
+      "noMatchDescription": "Try different skills, or widen the duration and type filters.",
+      "emptyTitle": "No listings yet",
+      "emptyDescription": "There are no published listings on campus yet. You can create the first one for your startup, club or project.",
+      "moreQuota": "Today's limit has been reached, so no more listings could be loaded. The loaded listings are still here.",
+      "moreFailed": "Could not load more listings.",
+      "loadMore": "Show more",
+      "loadMoreHint": "{n} listings are loaded each time",
+      "quotaTitle": "Today's limit has been reached",
+      "quotaDescription": "Civienta has reached the daily read limit of the free plan. Listings can be loaded again at about 11:00 (Istanbul time). Your data is safe; this is temporary.",
+      "failedTitle": "Could not load listings",
+      "failedDescription": "Something went wrong. Check your connection and try again."
+    },
+    "detail": {
+      "loading": "Loading listing…",
+      "notFoundTitle": "Listing not found",
+      "notFoundDescription": "This listing may have been removed, or the link may be wrong.",
+      "quotaTitle": "Today's limit has been reached",
+      "quotaDescription": "Civienta has reached the daily read limit of the free plan. The listing can be loaded again at about 11:00 (Istanbul time).",
+      "failedTitle": "Could not load the listing",
+      "failedDescription": "Something went wrong. Check your connection and try again.",
+      "duration": "Duration",
+      "weeklyHours": "Weekly hours",
+      "hours": "{n} hours",
+      "slots": "Open spots",
+      "people": "{n} people",
+      "deadline": "Application deadline",
+      "noDeadlineShort": "No deadline",
+      "description": "Description",
+      "requiredSkills": "Required skills",
+      "niceToHaveSkills": "Nice-to-have skills",
+      "apply": "Apply",
+      "deadlinePassed": "Application deadline: {date} (passed)",
+      "deadlineLeft": "Application deadline: {date} · {days} days left",
+      "noDeadline": "No application deadline",
+      "seeking": "{slots} people wanted · {count} applications"
+    },
+    "form": {
+      "title": "Create a new listing",
+      "requiredNote": "Fields marked with (*) are required.",
+      "loading": "Loading…",
+      "signInTitle": "Sign in to create a listing",
+      "signInDescription": "You need to sign in with your school account first, so we can record who created the listing.",
+      "sectionOrg": "Organization",
+      "sectionContent": "Listing content",
+      "sectionSkills": "Skills",
+      "sectionCapacity": "Duration and capacity",
+      "ownerType": "Organization type *",
+      "orgName": "Organization name *",
+      "orgNameHint": "The name of the startup, club or project.",
+      "listingTitle": "Listing title *",
+      "listingTitleHint": "Describe the role, like \"Frontend Developer\". At most {max} characters.",
+      "description": "Description *",
+      "descriptionHint": "{count} / {max} characters",
+      "descriptionPlaceholder": "What will you do, who are you looking for, how will you work?",
+      "skillsNote": "Skills are picked from the list; free text is not allowed.",
+      "requiredSkills": "Required skills *",
+      "niceToHaveSkills": "Nice-to-have skills",
+      "niceToHaveHint": "Optional. Counts as a plus.",
+      "duration": "Duration *",
+      "durationPlaceholder": "Select",
+      "weeklyHours": "Weekly hours *",
+      "slots": "Open spots *",
+      "deadline": "Application deadline",
+      "deadlineHint": "Optional. If left empty, the listing stays open until you close it.",
+      "cancel": "Cancel",
+      "submit": "Publish",
+      "submitting": "Publishing…",
+      "previewTitle": "Preview",
+      "previewHint": "This is how your card will look in the list.",
+      "errors": {
+        "ownerType": "Select the organization type.",
+        "orgName": "Enter the organization name.",
+        "title": "Enter the listing title.",
+        "description": "Enter a description.",
+        "requiredSkills": "Select at least 1 required skill.",
+        "duration": "Select the duration.",
+        "range": "Enter a number between {min} and {max}.",
+        "deadline": "The deadline cannot be before today.",
+        "invalid": "Some fields in the form are missing or invalid.",
+        "quota": "Today's limit has been reached. You can publish the listing after about 11:00 (Istanbul time).",
+        "failed": "The listing could not be published. Check your connection and try again."
+      }
+    }
   }
 }

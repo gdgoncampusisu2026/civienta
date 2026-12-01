@@ -13,8 +13,10 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { interpolate } from "@/i18n/interpolate";
+import { useLocale, useMessages } from "@/i18n/provider";
 import { getListing, isExpired, isQuotaError } from "./api";
-import { daysLeft, formatLongDate, timeAgo } from "./format";
+import { daysLeft, formatLongDate, publishedAgo } from "./format";
 import { durationShortLabel, ownerTypeLabel, skillLabel } from "./options";
 import { StatePanel } from "./state-panel";
 import type { Listing } from "./types";
@@ -25,13 +27,8 @@ type DetailState =
   | { status: "error"; quota: boolean }
   | { status: "ready"; listing: Listing; now: number };
 
-const statusLabels = {
-  open: "Açık",
-  closed: "Kapalı",
-  draft: "Taslak",
-} as const;
-
 export function ListingDetailView({ id }: { id: string }) {
+  const t = useMessages().listings;
   const [state, setState] = useState<DetailState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -67,7 +64,7 @@ export function ListingDetailView({ id }: { id: string }) {
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        İlanlara dön
+        {t.backToListings}
       </Link>
       <DetailContent state={state} onRetry={retry} />
     </div>
@@ -81,10 +78,13 @@ function DetailContent({
   state: DetailState;
   onRetry: () => void;
 }) {
+  const t = useMessages().listings;
+  const locale = useLocale();
+
   if (state.status === "loading") {
     return (
       <p className="py-14 text-center text-sm text-muted-foreground">
-        İlan yükleniyor…
+        {t.detail.loading}
       </p>
     );
   }
@@ -93,14 +93,14 @@ function DetailContent({
     return (
       <StatePanel
         icon={SearchX}
-        title="İlan bulunamadı"
-        description="Bu ilan kaldırılmış ya da bağlantı hatalı olabilir."
+        title={t.detail.notFoundTitle}
+        description={t.detail.notFoundDescription}
       >
         <Link
           href="/listings"
           className={buttonVariants({ variant: "outline" })}
         >
-          İlanlara dön
+          {t.backToListings}
         </Link>
       </StatePanel>
     );
@@ -110,15 +110,13 @@ function DetailContent({
     return (
       <StatePanel
         icon={TriangleAlert}
-        title={state.quota ? "Bugünlük limit doldu" : "İlan yüklenemedi"}
+        title={state.quota ? t.detail.quotaTitle : t.detail.failedTitle}
         description={
-          state.quota
-            ? "Civienta ücretsiz plandaki günlük okuma limitine ulaştı. İlan yaklaşık 11:00'de (İstanbul saati) yeniden yüklenebilecek."
-            : "Bir sorun oluştu. Bağlantını kontrol edip tekrar dene."
+          state.quota ? t.detail.quotaDescription : t.detail.failedDescription
         }
       >
         <Button variant="outline" onClick={onRetry}>
-          Tekrar dene
+          {t.retry}
         </Button>
       </StatePanel>
     );
@@ -128,8 +126,8 @@ function DetailContent({
   const expired = isExpired(listing, now);
   const statusLabel =
     expired && listing.status === "open"
-      ? "Süresi geçti"
-      : statusLabels[listing.status];
+      ? t.status.expired
+      : t.status[listing.status];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -137,7 +135,7 @@ function DetailContent({
         <header className="space-y-3">
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-muted px-2 py-0.5 font-medium">
-              {ownerTypeLabel(listing.ownerType)}
+              {ownerTypeLabel(t, listing.ownerType)}
             </span>
             <span className="rounded-full border px-2 py-0.5">
               {statusLabel}
@@ -153,8 +151,8 @@ function DetailContent({
             <div className="text-sm">
               <p className="font-medium">{listing.orgName}</p>
               <p className="text-xs text-muted-foreground">
-                {ownerTypeLabel(listing.ownerType)} ·{" "}
-                {timeAgo(listing.createdAt, now)} yayınlandı
+                {ownerTypeLabel(t, listing.ownerType)} ·{" "}
+                {publishedAgo(listing.createdAt, now, locale, t)}
               </p>
             </div>
           </div>
@@ -163,58 +161,68 @@ function DetailContent({
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Fact
             icon={Hourglass}
-            label="Süre"
-            value={durationShortLabel(listing.duration)}
+            label={t.detail.duration}
+            value={durationShortLabel(t, listing.duration)}
           />
           <Fact
             icon={Clock}
-            label="Haftalık saat"
-            value={`${listing.weeklyHours} saat`}
+            label={t.detail.weeklyHours}
+            value={interpolate(t.detail.hours, { n: listing.weeklyHours })}
           />
           <Fact
             icon={Users}
-            label="Kişi sayısı"
-            value={`${listing.slots} kişi`}
+            label={t.detail.slots}
+            value={interpolate(t.detail.people, { n: listing.slots })}
           />
           <Fact
             icon={CalendarDays}
-            label="Son başvuru"
+            label={t.detail.deadline}
             value={
-              listing.deadline ? formatLongDate(listing.deadline) : "Süresiz"
+              listing.deadline
+                ? formatLongDate(listing.deadline, locale)
+                : t.detail.noDeadlineShort
             }
           />
         </dl>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Açıklama</h2>
+          <h2 className="text-lg font-semibold">{t.detail.description}</h2>
           <p className="text-sm leading-relaxed whitespace-pre-line">
             {listing.description}
           </p>
         </section>
 
         <SkillSection
-          title="Gerekli beceriler"
+          title={t.detail.requiredSkills}
           skills={listing.requiredSkills}
         />
         <SkillSection
-          title="Tercihen beceriler"
+          title={t.detail.niceToHaveSkills}
           skills={listing.niceToHaveSkills}
         />
       </article>
 
       <aside className="h-fit space-y-3 rounded-lg border p-5">
-        <h2 className="font-semibold">Başvuru</h2>
+        <h2 className="font-semibold">{t.detail.apply}</h2>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays className="size-4" aria-hidden />
           {listing.deadline
             ? expired
-              ? `Son başvuru: ${formatLongDate(listing.deadline)} (geçti)`
-              : `Son başvuru: ${formatLongDate(listing.deadline)} · ${daysLeft(listing.deadline, now)} gün kaldı`
-            : "Son başvuru tarihi yok"}
+              ? interpolate(t.detail.deadlinePassed, {
+                  date: formatLongDate(listing.deadline, locale),
+                })
+              : interpolate(t.detail.deadlineLeft, {
+                  date: formatLongDate(listing.deadline, locale),
+                  days: daysLeft(listing.deadline, now),
+                })
+            : t.detail.noDeadline}
         </p>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Users className="size-4" aria-hidden />
-          {listing.slots} kişi aranıyor · {listing.applicantCount} başvuru
+          {interpolate(t.detail.seeking, {
+            slots: listing.slots,
+            count: listing.applicantCount,
+          })}
         </p>
         {/* Başvur butonu, beceri eşleşmesi ve başvuru durumları #43'te (S1-06) eklenecek. */}
       </aside>
