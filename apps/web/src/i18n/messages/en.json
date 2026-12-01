@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "description": "Campus platform for Istinye University students"
+  },
+  "nav": {
+    "listings": "Listings",
+    "notes": "Notes",
+    "profile": "Profile"
+  },
+  "languageSwitch": {
+    "label": "Language",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "home": {
+    "subtitle": "Sprint 0 base skeleton.",
+    "getStarted": "Get Started"
+  }
+}

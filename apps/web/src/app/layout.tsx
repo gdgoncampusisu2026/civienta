@@ -1,43 +1,68 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import { EmulatorSignIn } from "@/features/auth/emulator-sign-in";
+import { LanguageSwitch } from "@/i18n/language-switch";
+import { I18nProvider } from "@/i18n/provider";
+import { getLocale, getMessages } from "@/i18n/server";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Civienta",
-  description: "Campus platform for Istinye University students",
-};
+// latin-ext, Türkçe harfler (ş, ğ, ı, İ) için gerekli.
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+});
 
-const navLinks = [
-  { href: "/listings", label: "Listings" },
-  { href: "/notes", label: "Notes" },
-  { href: "/profile", label: "Profile" },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getMessages();
+  return {
+    title: "Civienta",
+    description: t.metadata.description,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
+  const t = await getMessages();
+
+  const navLinks = [
+    { href: "/listings", label: t.nav.listings },
+    { href: "/notes", label: t.nav.notes },
+    { href: "/profile", label: t.nav.profile },
+  ];
+
   return (
-    <html lang="en">
+    <html lang={locale} className={inter.variable}>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <header className="border-b">
-          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-            <Link href="/" className="font-semibold">
-              Civienta
-            </Link>
-            <div className="flex gap-4 text-sm text-muted-foreground">
-              {navLinks.map(({ href, label }) => (
-                <Link key={href} href={href} className="hover:text-foreground">
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </nav>
-        </header>
-        {process.env.NEXT_PUBLIC_USE_EMULATORS === "true" && <EmulatorSignIn />}
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <I18nProvider locale={locale}>
+          <header className="border-b">
+            <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+              <Link href="/" className="font-semibold" translate="no">
+                Civienta
+              </Link>
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                {navLinks.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="hover:text-foreground"
+                  >
+                    {label}
+                  </Link>
+                ))}
+                <LanguageSwitch />
+              </div>
+            </nav>
+          </header>
+          {process.env.NEXT_PUBLIC_USE_EMULATORS === "true" && (
+            <EmulatorSignIn />
+          )}
+          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        </I18nProvider>
       </body>
     </html>
   );
