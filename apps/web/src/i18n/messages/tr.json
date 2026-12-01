@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "description": "İstinye Üniversitesi öğrencileri için kampüs platformu"
+  },
+  "nav": {
+    "listings": "İlanlar",
+    "notes": "Notlar",
+    "profile": "Profil"
+  },
+  "languageSwitch": {
+    "label": "Dil",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "home": {
+    "subtitle": "Sprint 0 temel iskeleti.",
+    "getStarted": "Hemen başla"
+  }
+}
