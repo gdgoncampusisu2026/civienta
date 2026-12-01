@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmulatorSignIn } from "@/features/auth/emulator-sign-in";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({
             </div>
           </nav>
         </header>
+        {process.env.NEXT_PUBLIC_USE_EMULATORS === "true" && <EmulatorSignIn />}
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
       </body>
     </html>
