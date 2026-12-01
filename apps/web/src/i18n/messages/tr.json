@@ -15,5 +15,173 @@
   "home": {
     "subtitle": "Sprint 0 temel iskeleti.",
     "getStarted": "Hemen başla"
+  },
+  "listings": {
+    "title": "İlanlar",
+    "subtitle": "Kampüsteki girişim, kulüp ve sosyal sorumluluk projelerine becerilerinle katıl.",
+    "create": "İlan oluştur",
+    "createFirst": "İlk ilanı oluştur",
+    "backToListings": "İlanlara dön",
+    "backHome": "Ana sayfaya dön",
+    "retry": "Tekrar dene",
+    "loadingShort": "Yükleniyor…",
+    "ownerType": {
+      "startup": {
+        "label": "Girişim",
+        "hint": "Kampüs girişimi veya öğrenci startup'ı"
+      },
+      "club": {
+        "label": "Kulüp",
+        "hint": "Öğrenci kulübü veya topluluk"
+      },
+      "social": {
+        "label": "Sosyal sorumluluk",
+        "hint": "Gönüllülük veya sosyal proje"
+      }
+    },
+    "duration": {
+      "short": {
+        "label": "Kısa (1 aydan az)",
+        "short": "Kısa"
+      },
+      "semester": {
+        "label": "Dönemlik",
+        "short": "Dönemlik"
+      },
+      "long": {
+        "label": "Uzun dönem",
+        "short": "Uzun dönem"
+      }
+    },
+    "status": {
+      "open": "Açık",
+      "closed": "Kapalı",
+      "draft": "Taslak",
+      "expired": "Süresi geçti"
+    },
+    "time": {
+      "justNow": "az önce",
+      "today": "bugün",
+      "published": "{time} yayınlandı"
+    },
+    "filters": {
+      "title": "Filtreler",
+      "clear": "Temizle",
+      "apply": "Filtreleri uygula",
+      "clearAll": "Filtreleri temizle",
+      "type": "Tür",
+      "duration": "Süre",
+      "skills": "Beceriler",
+      "skillsHint": "Seçtiğin becerilerden en az birini isteyen ilanlar listelenir.",
+      "all": "Tümü",
+      "active": "Aktif filtreler:",
+      "remove": "{label} filtresini kaldır",
+      "newestFirst": "En yeni önce"
+    },
+    "skillPicker": {
+      "max": "En fazla {max} beceri",
+      "placeholder": "Beceri ara (ör. React)",
+      "addPlaceholder": "Beceri ara ve ekle",
+      "none": "Eşleşen beceri yok.",
+      "remove": "{skill} becerisini kaldır"
+    },
+    "card": {
+      "titleFallback": "İlan başlığı",
+      "orgFallback": "Kurum adı",
+      "duration": "Süre",
+      "weeklyHours": "Haftalık saat",
+      "slots": "Kişi sayısı",
+      "deadline": "Son başvuru",
+      "hoursPerWeek": "{n} sa/hafta",
+      "people": "{n} kişi",
+      "until": "Son: {date}",
+      "noDeadline": "Süresiz"
+    },
+    "list": {
+      "loading": "İlanlar yükleniyor…",
+      "noMatchTitle": "Filtrelerinle eşleşen ilan yok",
+      "noMatchDescription": "Farklı beceriler seçmeyi ya da süre ve tür filtrelerini genişletmeyi dene.",
+      "emptyTitle": "Henüz ilan yok",
+      "emptyDescription": "Kampüste henüz yayınlanmış bir ilan bulunmuyor. Girişimin, kulübün ya da projen için ilk ilanı sen oluşturabilirsin.",
+      "moreQuota": "Bugünlük limit doldu, daha fazla ilan yüklenemedi. Yüklenen ilanlar duruyor.",
+      "moreFailed": "Daha fazla ilan yüklenemedi.",
+      "loadMore": "Daha fazla göster",
+      "loadMoreHint": "Her seferinde {n} ilan yüklenir",
+      "quotaTitle": "Bugünlük limit doldu",
+      "quotaDescription": "Civienta ücretsiz plandaki günlük okuma limitine ulaştı. İlanlar yaklaşık 11:00'de (İstanbul saati) yeniden yüklenebilecek. Verilerin güvende; bu geçici bir durum.",
+      "failedTitle": "İlanlar yüklenemedi",
+      "failedDescription": "Bir sorun oluştu. Bağlantını kontrol edip tekrar dene."
+    },
+    "detail": {
+      "loading": "İlan yükleniyor…",
+      "notFoundTitle": "İlan bulunamadı",
+      "notFoundDescription": "Bu ilan kaldırılmış ya da bağlantı hatalı olabilir.",
+      "quotaTitle": "Bugünlük limit doldu",
+      "quotaDescription": "Civienta ücretsiz plandaki günlük okuma limitine ulaştı. İlan yaklaşık 11:00'de (İstanbul saati) yeniden yüklenebilecek.",
+      "failedTitle": "İlan yüklenemedi",
+      "failedDescription": "Bir sorun oluştu. Bağlantını kontrol edip tekrar dene.",
+      "duration": "Süre",
+      "weeklyHours": "Haftalık saat",
+      "hours": "{n} saat",
+      "slots": "Kişi sayısı",
+      "people": "{n} kişi",
+      "deadline": "Son başvuru",
+      "noDeadlineShort": "Süresiz",
+      "description": "Açıklama",
+      "requiredSkills": "Gerekli beceriler",
+      "niceToHaveSkills": "Tercihen beceriler",
+      "apply": "Başvuru",
+      "deadlinePassed": "Son başvuru: {date} (geçti)",
+      "deadlineLeft": "Son başvuru: {date} · {days} gün kaldı",
+      "noDeadline": "Son başvuru tarihi yok",
+      "seeking": "{slots} kişi aranıyor · {count} başvuru"
+    },
+    "form": {
+      "title": "Yeni ilan oluştur",
+      "requiredNote": "Yıldızlı (*) alanlar zorunlu.",
+      "loading": "Yükleniyor…",
+      "signInTitle": "İlan açmak için giriş yap",
+      "signInDescription": "İlanı kimin açtığını kaydedebilmemiz için önce okul hesabınla giriş yapmalısın.",
+      "sectionOrg": "Kurum bilgisi",
+      "sectionContent": "İlan içeriği",
+      "sectionSkills": "Beceriler",
+      "sectionCapacity": "Süre ve kapasite",
+      "ownerType": "Kurum türü *",
+      "orgName": "Kurum adı *",
+      "orgNameHint": "Girişim, kulüp ya da projenin adı.",
+      "listingTitle": "İlan başlığı *",
+      "listingTitleHint": "Başlık rolü anlatsın: \"Frontend Geliştirici\" gibi. En fazla {max} karakter.",
+      "description": "Açıklama *",
+      "descriptionHint": "{count} / {max} karakter",
+      "descriptionPlaceholder": "Ne yapacaksınız, kimi arıyorsunuz, nasıl çalışacaksınız?",
+      "skillsNote": "Beceriler listeden seçilir; serbest metin girilmez.",
+      "requiredSkills": "Gerekli beceriler *",
+      "niceToHaveSkills": "Tercihen beceriler",
+      "niceToHaveHint": "İsteğe bağlı. Olursa artı sayılır.",
+      "duration": "Süre *",
+      "durationPlaceholder": "Seç",
+      "weeklyHours": "Haftalık saat *",
+      "slots": "Kişi sayısı *",
+      "deadline": "Son başvuru tarihi",
+      "deadlineHint": "İsteğe bağlı. Boş bırakırsan ilan sen kapatana kadar açık kalır.",
+      "cancel": "Vazgeç",
+      "submit": "Yayınla",
+      "submitting": "Yayınlanıyor…",
+      "previewTitle": "Önizleme",
+      "previewHint": "Listede kartın böyle görünecek.",
+      "errors": {
+        "ownerType": "Kurum türünü seç.",
+        "orgName": "Kurum adını yaz.",
+        "title": "İlan başlığını yaz.",
+        "description": "Açıklamayı yaz.",
+        "requiredSkills": "En az 1 gerekli beceri seç.",
+        "duration": "Süreyi seç.",
+        "range": "{min} ile {max} arasında bir sayı yaz.",
+        "deadline": "Son başvuru tarihi bugünden önce olamaz.",
+        "invalid": "Formda eksik ya da hatalı alanlar var.",
+        "quota": "Bugünlük limit doldu. İlanı yaklaşık 11:00'den (İstanbul saati) sonra yayınlayabilirsin.",
+        "failed": "İlan yayınlanamadı. Bağlantını kontrol edip tekrar dene."
+      }
+    }
   }
 }

@@ -7,13 +7,19 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuthUser } from "@/features/auth/use-auth-user";
+import { interpolate } from "@/i18n/interpolate";
+import { useMessages } from "@/i18n/provider";
 import { createListing, isQuotaError } from "./api";
 import { ListingCard } from "./listing-card";
 import {
   descriptionMaxLength,
-  durationOptions,
+  durationLabel,
+  durations,
+  type ListingMessages,
   maxListingSkills,
-  ownerTypeOptions,
+  ownerTypeHint,
+  ownerTypeLabel,
+  ownerTypes,
   titleMaxLength,
 } from "./options";
 import { SkillPicker } from "./skill-picker";
@@ -63,23 +69,28 @@ function wholeNumber(value: string): number {
   return /^\d+$/.test(value.trim()) ? Number(value) : NaN;
 }
 
-function validate(values: FormValues, today: string): FormErrors {
+function validate(
+  values: FormValues,
+  today: string,
+  t: ListingMessages,
+): FormErrors {
   const errors: FormErrors = {};
-  if (!values.ownerType) errors.ownerType = "Kurum türünü seç.";
-  if (!values.orgName.trim()) errors.orgName = "Kurum adını yaz.";
-  if (!values.title.trim()) errors.title = "İlan başlığını yaz.";
-  if (!values.description.trim()) errors.description = "Açıklamayı yaz.";
+  if (!values.ownerType) errors.ownerType = t.form.errors.ownerType;
+  if (!values.orgName.trim()) errors.orgName = t.form.errors.orgName;
+  if (!values.title.trim()) errors.title = t.form.errors.title;
+  if (!values.description.trim())
+    errors.description = t.form.errors.description;
   if (values.requiredSkills.length === 0)
-    errors.requiredSkills = "En az 1 gerekli beceri seç.";
-  if (!values.duration) errors.duration = "Süreyi seç.";
+    errors.requiredSkills = t.form.errors.requiredSkills;
+  if (!values.duration) errors.duration = t.form.errors.duration;
   const hours = wholeNumber(values.weeklyHours);
   if (!(hours >= 1 && hours <= 40))
-    errors.weeklyHours = "1 ile 40 arasında bir sayı yaz.";
+    errors.weeklyHours = interpolate(t.form.errors.range, { min: 1, max: 40 });
   const slots = wholeNumber(values.slots);
   if (!(slots >= 1 && slots <= 20))
-    errors.slots = "1 ile 20 arasında bir sayı yaz.";
+    errors.slots = interpolate(t.form.errors.range, { min: 1, max: 20 });
   if (values.deadline && values.deadline < today)
-    errors.deadline = "Son başvuru tarihi bugünden önce olamaz.";
+    errors.deadline = t.form.errors.deadline;
   return errors;
 }
 
@@ -99,6 +110,7 @@ function toInput(values: FormValues): NewListingInput {
 }
 
 export function NewListingForm() {
+  const t = useMessages().listings;
   const router = useRouter();
   const { user, loading } = useAuthUser();
   const [today] = useState(todayString);
@@ -115,10 +127,10 @@ export function NewListingForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user) return;
-    const found = validate(values, today);
+    const found = validate(values, today, t);
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      setSubmitError("Formda eksik ya da hatalı alanlar var.");
+      setSubmitError(t.form.errors.invalid);
       return;
     }
     setSubmitting(true);
@@ -129,9 +141,7 @@ export function NewListingForm() {
     } catch (error) {
       console.error("İlan oluşturulamadı:", error);
       setSubmitError(
-        isQuotaError(error)
-          ? "Bugünlük limit doldu. İlanı yaklaşık 11:00'den (İstanbul saati) sonra yayınlayabilirsin."
-          : "İlan yayınlanamadı. Bağlantını kontrol edip tekrar dene.",
+        isQuotaError(error) ? t.form.errors.quota : t.form.errors.failed,
       );
       setSubmitting(false);
     }
@@ -140,7 +150,7 @@ export function NewListingForm() {
   if (loading) {
     return (
       <p className="py-14 text-center text-sm text-muted-foreground">
-        Yükleniyor…
+        {t.form.loading}
       </p>
     );
   }
@@ -149,14 +159,14 @@ export function NewListingForm() {
     return (
       <StatePanel
         icon={LogIn}
-        title="İlan açmak için giriş yap"
-        description="İlanı kimin açtığını kaydedebilmemiz için önce okul hesabınla giriş yapmalısın."
+        title={t.form.signInTitle}
+        description={t.form.signInDescription}
       >
         <Link
           href="/listings"
           className={buttonVariants({ variant: "outline" })}
         >
-          İlanlara dön
+          {t.backToListings}
         </Link>
       </StatePanel>
     );
@@ -184,38 +194,40 @@ export function NewListingForm() {
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        İlanlara dön
+        {t.backToListings}
       </Link>
       <header>
-        <h1 className="text-2xl font-semibold">Yeni ilan oluştur</h1>
-        <p className="text-sm text-muted-foreground">
-          Yıldızlı (*) alanlar zorunlu.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.form.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.form.requiredNote}</p>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
-          <Section title="Kurum bilgisi">
+          <Section title={t.form.sectionOrg}>
             <fieldset>
-              <legend className="mb-2 text-sm font-medium">Kurum türü *</legend>
+              <legend className="mb-2 text-sm font-medium">
+                {t.form.ownerType}
+              </legend>
               <div className="grid gap-2 sm:grid-cols-3">
-                {ownerTypeOptions.map((option) => (
+                {ownerTypes.map((value) => (
                   <label
-                    key={option.value}
+                    key={value}
                     className="flex cursor-pointer gap-2 rounded-md border p-3 text-sm has-checked:border-foreground"
                   >
                     <input
                       type="radio"
                       name="ownerType"
-                      value={option.value}
-                      checked={values.ownerType === option.value}
-                      onChange={() => set("ownerType", option.value)}
+                      value={value}
+                      checked={values.ownerType === value}
+                      onChange={() => set("ownerType", value)}
                       className="mt-0.5"
                     />
                     <span>
-                      <span className="block font-medium">{option.label}</span>
+                      <span className="block font-medium">
+                        {ownerTypeLabel(t, value)}
+                      </span>
                       <span className="text-xs text-muted-foreground">
-                        {option.hint}
+                        {ownerTypeHint(t, value)}
                       </span>
                     </span>
                   </label>
@@ -224,9 +236,9 @@ export function NewListingForm() {
               <FieldError message={errors.ownerType} />
             </fieldset>
             <Field
-              label="Kurum adı *"
+              label={t.form.orgName}
               error={errors.orgName}
-              hint="Girişim, kulüp ya da projenin adı."
+              hint={t.form.orgNameHint}
             >
               <input
                 value={values.orgName}
@@ -237,11 +249,13 @@ export function NewListingForm() {
             </Field>
           </Section>
 
-          <Section title="İlan içeriği">
+          <Section title={t.form.sectionContent}>
             <Field
-              label="İlan başlığı *"
+              label={t.form.listingTitle}
               error={errors.title}
-              hint={`Başlık rolü anlatsın: "Frontend Geliştirici" gibi. En fazla ${titleMaxLength} karakter.`}
+              hint={interpolate(t.form.listingTitleHint, {
+                max: titleMaxLength,
+              })}
             >
               <input
                 value={values.title}
@@ -251,54 +265,54 @@ export function NewListingForm() {
               />
             </Field>
             <Field
-              label="Açıklama *"
+              label={t.form.description}
               error={errors.description}
-              hint={`${values.description.length} / ${descriptionMaxLength} karakter`}
+              hint={interpolate(t.form.descriptionHint, {
+                count: values.description.length,
+                max: descriptionMaxLength,
+              })}
             >
               <textarea
                 value={values.description}
                 onChange={(event) => set("description", event.target.value)}
                 maxLength={descriptionMaxLength}
                 rows={6}
-                placeholder="Ne yapacaksınız, kimi arıyorsunuz, nasıl çalışacaksınız?"
+                placeholder={t.form.descriptionPlaceholder}
                 className={`${inputClass} h-auto py-2`}
               />
             </Field>
           </Section>
 
-          <Section
-            title="Beceriler"
-            description="Beceriler listeden seçilir; serbest metin girilmez."
-          >
+          <Section title={t.form.sectionSkills} description={t.form.skillsNote}>
             <div className="space-y-1.5">
-              <p className="text-sm font-medium">Gerekli beceriler *</p>
+              <p className="text-sm font-medium">{t.form.requiredSkills}</p>
               <SkillPicker
                 value={values.requiredSkills}
                 onChange={(skills) => set("requiredSkills", skills)}
                 max={maxListingSkills}
                 exclude={values.niceToHaveSkills}
-                placeholder="Beceri ara ve ekle"
+                placeholder={t.skillPicker.addPlaceholder}
               />
               <FieldError message={errors.requiredSkills} />
             </div>
             <div className="space-y-1.5">
-              <p className="text-sm font-medium">Tercihen beceriler</p>
+              <p className="text-sm font-medium">{t.form.niceToHaveSkills}</p>
               <SkillPicker
                 value={values.niceToHaveSkills}
                 onChange={(skills) => set("niceToHaveSkills", skills)}
                 max={maxListingSkills}
                 exclude={values.requiredSkills}
-                placeholder="Beceri ara ve ekle"
+                placeholder={t.skillPicker.addPlaceholder}
               />
               <p className="text-xs text-muted-foreground">
-                İsteğe bağlı. Olursa artı sayılır.
+                {t.form.niceToHaveHint}
               </p>
             </div>
           </Section>
 
-          <Section title="Süre ve kapasite">
+          <Section title={t.form.sectionCapacity}>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Süre *" error={errors.duration}>
+              <Field label={t.form.duration} error={errors.duration}>
                 <select
                   value={values.duration}
                   onChange={(event) =>
@@ -306,15 +320,15 @@ export function NewListingForm() {
                   }
                   className={inputClass}
                 >
-                  <option value="">Seç</option>
-                  {durationOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  <option value="">{t.form.durationPlaceholder}</option>
+                  {durations.map((value) => (
+                    <option key={value} value={value}>
+                      {durationLabel(t, value)}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Haftalık saat *" error={errors.weeklyHours}>
+              <Field label={t.form.weeklyHours} error={errors.weeklyHours}>
                 <input
                   type="number"
                   min={1}
@@ -324,7 +338,7 @@ export function NewListingForm() {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Kişi sayısı *" error={errors.slots}>
+              <Field label={t.form.slots} error={errors.slots}>
                 <input
                   type="number"
                   min={1}
@@ -336,9 +350,9 @@ export function NewListingForm() {
               </Field>
             </div>
             <Field
-              label="Son başvuru tarihi"
+              label={t.form.deadline}
               error={errors.deadline}
-              hint="İsteğe bağlı. Boş bırakırsan ilan sen kapatana kadar açık kalır."
+              hint={t.form.deadlineHint}
             >
               <input
                 type="date"
@@ -360,19 +374,17 @@ export function NewListingForm() {
               href="/listings"
               className={buttonVariants({ variant: "ghost" })}
             >
-              Vazgeç
+              {t.form.cancel}
             </Link>
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Yayınlanıyor…" : "Yayınla"}
+              {submitting ? t.form.submitting : t.form.submit}
             </Button>
           </div>
         </form>
 
         <aside className="space-y-2">
-          <h2 className="text-sm font-semibold">Önizleme</h2>
-          <p className="text-xs text-muted-foreground">
-            Listede kartın böyle görünecek.
-          </p>
+          <h2 className="text-sm font-semibold">{t.form.previewTitle}</h2>
+          <p className="text-xs text-muted-foreground">{t.form.previewHint}</p>
           <ListingCard listing={preview} now={0} />
         </aside>
       </div>

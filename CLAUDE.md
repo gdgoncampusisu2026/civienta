@@ -61,6 +61,7 @@ Maintained by the tech lead (Serhan). Other team members do not edit this sectio
 - #7 recheck (2026-11-30): preview links now open without login, the preview build uses `civienta-dev`, and Layan's screenshot shows all six variables for Preview and Production. Production values can only be verified once `main` uses Firebase.
 - #7 closed on 2026-11-30 (card Done). Open from Sprint 0: #9 (PR #31) and #10 (PR #34).
 - #37 written and tried on the emulator on 2026-11-30 (sign-in, Firestore read, sign-out; lint and build pass on Node 24, not 26), waiting for Serhan's yes to commit. It replaces `lib/firebase.ts` from PR #34, so Melike must rebase onto it.
+- 2026-12-02: AGENTS.md UI-strings rule opened as PR #50 (`Refs #38`). Done here instead of waiting for Buse: listing screens moved to the language files on branch `feat/42-listing-i18n` (`Refs #42`, PR pending Serhan's yes): 141 keys in `listings` in `tr.json` and `en.json`, `interpolate` helper in `src/i18n`, date formatting follows the language, plus a fix for the skill search (Turkish casing made "fastapi" miss "FastAPI", "rest api" miss "REST API", "ci/cd" miss "CI/CD"). Tested on an emulator with temporary open rules in both languages (list, filters, detail, form errors, search). Skill labels from `shared/skills.json` are still a Turkish/English mix. Buse's remaining follow-up: check Civil Engineering, Philosophy and Social Work in `departments.json`.
 
 ### Org roles
 - `gdgoncampusisu` is the club's account, `vmhmtemin` is the club organizer (org owner). Neither writes code.
