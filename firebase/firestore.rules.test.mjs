@@ -64,6 +64,16 @@ for (const [description, claims] of invalidSchoolAccounts) {
     await assertFails(getDoc(doc(db, 'users', ownerId)));
     await assertFails(getDocs(collection(db, 'users')));
   });
+
+  test(`sahibin profil oluşturması reddedilir (${description})`, async () => {
+    const db = environment.authenticatedContext(newUserId, claims).firestore();
+    await assertFails(setDoc(doc(db, 'users', newUserId), newProfile));
+  });
+
+  test(`sahibin profil güncellemesi reddedilir (${description})`, async () => {
+    const db = environment.authenticatedContext(ownerId, claims).firestore();
+    await assertFails(updateDoc(doc(db, 'users', ownerId), { bio: 'Örnek biyografi' }));
+  });
 }
 
 test('sahip, korunan alanlar olmadan kendi profilini oluşturabilir', async () => {
