@@ -14,6 +14,7 @@ Campus-only web platform for Istinye University students: listings and matching,
 - Collection names and relations are fixed by `docs/data-model.md`. Fields can change: update the doc in the same PR.
 - Everything must run on free plans. No Cloud Functions, no paid services, no credit card.
 - In the MVP, course notes are links (OneDrive or Drive), not file uploads.
+- UI text goes in `apps/web/src/i18n/messages/tr.json` and `en.json`, never hardcoded in components. Write it in your own language; the other language is added during review. Steps are in `apps/web/README.md`.
 - Never commit secrets: `.env` files, API keys, service account JSON.
 
 ## Code style
