@@ -1,4 +1,25 @@
 {
+
+  "login": {
+    "title": "Civienta Giriş",
+    "email": "Okul e-postası",
+    "password": "Şifre",
+    "register": "Kayıt ol",
+    "signIn": "Giriş yap",
+    "reset": "Şifremi unuttum",
+    "resend": "Doğrulama e-postasını yeniden gönder",
+    "invalidEmail": "Lütfen İstinye Üniversitesi öğrenci e-posta adresinizi giriniz.",
+    "missingPassword": "Lütfen Civienta şifrenizi giriniz.",
+    "verificationSent": "Doğrulama e-postası gönderildi. Lütfen e-posta adresinizi doğrulayıp giriş yapınız.",
+    "verificationFailed": "Hesabınız oluşturuldu ancak doğrulama e-postası gönderilemedi. Lütfen yeniden gönderme düğmesini kullanınız.",
+    "resetRequested": "Şifre sıfırlama isteğiniz alındı. Lütfen e-posta kutunuzu kontrol ediniz.",
+    "alreadyVerified": "E-posta adresiniz zaten doğrulanmıştır. Giriş yapabilirsiniz.",
+    "verificationRequested": "Yeniden gönderim isteğiniz alındı. Lütfen okul e-posta kutunuzu kontrol ediniz.",
+    "verifyFirst": "Lütfen giriş yapmadan önce e-posta adresinizi doğrulayınız.",
+    "signInSuccess": "Giriş başarılı. email_verified: true",
+    "error": "İşlem tamamlanamadı."
+  },
+  
   "metadata": {
     "description": "İstinye Üniversitesi öğrencileri için kampüs platformu"
   },

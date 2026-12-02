@@ -1,4 +1,25 @@
 {
+
+  "login": {
+    "title": "Sign in to Civienta",
+    "email": "School email",
+    "password": "Password",
+    "register": "Create an account",
+    "signIn": "Sign in",
+    "reset": "Forgot password",
+    "resend": "Resend verification email",
+    "invalidEmail": "Please enter your Istinye University student email address.",
+    "missingPassword": "Please enter your Civienta password.",
+    "verificationSent": "A verification email was sent. Please verify your email address and then sign in.",
+    "verificationFailed": "Your account was created, but the verification email could not be sent. Please use the resend button.",
+    "resetRequested": "Your password reset request was received. Please check your inbox.",
+    "alreadyVerified": "Your email address is already verified. You can sign in.",
+    "verificationRequested": "Your resend request was received. Please check your school inbox.",
+    "verifyFirst": "Please verify your email address before signing in.",
+    "signInSuccess": "Signed in successfully. email_verified: true",
+    "error": "The request could not be completed."
+  },
+  
   "metadata": {
     "description": "Campus platform for Istinye University students"
   },
