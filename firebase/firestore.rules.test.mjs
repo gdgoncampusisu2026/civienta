@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  addDoc, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
+  serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where,
+} from 'firebase/firestore';
 import config from './firebase.json' with { type: 'json' };
 
 const ownerId = 'fixture-owner';
@@ -125,8 +128,118 @@ test('istemci korunan alanları içeren profilin üzerine yazamaz veya profili s
   await assertFails(deleteDoc(profile));
 });
 
+function listingData(overrides = {}) {
+  return {
+    ownerId, ownerType: 'club', orgName: 'Örnek Kulüp', title: 'Örnek İlan',
+    description: 'Örnek açıklama', requiredSkills: ['react'], niceToHaveSkills: [],
+    duration: 'short', weeklyHours: 4, slots: 2, deadline: null, status: 'open',
+    applicantCount: 0, createdAt: Timestamp.fromMillis(1), updatedAt: Timestamp.fromMillis(1),
+    ...overrides,
+  };
+}
+
+async function seedListing(id, overrides) {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'listings', id), listingData(overrides));
+  });
+}
+
+test('doğrulanmış okul hesabı açık ve kapalı ilan detayını okuyabilir', async () => {
+  await seedListing('open');
+  await seedListing('closed', { status: 'closed' });
+  const db = schoolAccount(otherId);
+  for (const id of ['open', 'closed']) {
+    assert.equal((await assertSucceeds(getDoc(doc(db, 'listings', id)))).exists(), true);
+  }
+  assert.equal((await assertSucceeds(getDoc(doc(db, 'listings', 'missing')))).exists(), false);
+});
+
+test('taslak ilanı yalnız sahibi okuyabilir ve sorgulayabilir', async () => {
+  await seedListing('draft', { status: 'draft' });
+  const db = schoolAccount();
+  const other = schoolAccount(otherId);
+  await assertSucceeds(getDoc(doc(db, 'listings', 'draft')));
+  await assertFails(getDoc(doc(other, 'listings', 'draft')));
+  const drafts = query(collection(db, 'listings'), where('ownerId', '==', ownerId), where('status', '==', 'draft'));
+  assert.equal((await assertSucceeds(getDocs(drafts))).size, 1);
+  await assertFails(getDocs(collection(other, 'listings')));
+});
+
+const listingFilters = [where('ownerType', '==', 'club'), where('duration', '==', 'short'),
+  where('requiredSkills', 'array-contains-any', ['react', 'firebase'])];
+
+for (let mask = 0; mask < 8; mask += 1) {
+  test(`açık ilan listesi sıralama ve filtrelerle okunabilir (${mask})`, async () => {
+    await seedListing('older');
+    await seedListing('newer', { createdAt: Timestamp.fromMillis(2) });
+    await seedListing('draft', { status: 'draft' });
+    const listings = collection(schoolAccount(otherId), 'listings');
+    const feedFilters = [where('status', '==', 'open'),
+      ...listingFilters.filter((_, index) => mask & (1 << index)), orderBy('createdAt', 'desc')];
+    const result = await assertSucceeds(getDocs(query(listings, ...feedFilters, limit(10))));
+    assert.deepEqual(result.docs.map(({ id }) => id), ['newer', 'older']);
+    const next = await assertSucceeds(getDocs(query(listings, ...feedFilters, startAfter(result.docs[0]), limit(10))));
+    assert.deepEqual(next.docs.map(({ id }) => id), ['older']);
+  });
+}
+
+test('ilan formu null, eksik ya da Timestamp deadline ile kaydedilebilir', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  const data = listingData({ createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await assertSucceeds(addDoc(listings, data));
+  await assertSucceeds(addDoc(listings, { ...data, deadline: Timestamp.fromMillis(3) }));
+  const { deadline, ...withoutDeadline } = data;
+  assert.equal(deadline, null);
+  await assertSucceeds(addDoc(listings, withoutDeadline));
+});
+
+test('ilan oluşturma sahiplik ve geçerli alan değerleri gerektirir', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  for (const overrides of [{ ownerId: otherId }, { deadline: 'yarın' }, { applicantCount: 1 },
+    { status: 'rejected' }, { ownerType: 'other' }, { duration: 'other' }, { slots: -1 }]) {
+    await assertFails(addDoc(listings, listingData(overrides)));
+  }
+});
+
+test('doğrulanmamış ve okul dışı hesaplar ilan okuyamaz veya yazamaz', async () => {
+  await seedListing('owned');
+  for (const db of [environment.unauthenticatedContext().firestore(),
+    environment.authenticatedContext(ownerId, invalidSchoolAccounts[0][1]).firestore(),
+    environment.authenticatedContext(ownerId, { email: ownerEmail, email_verified: false }).firestore()]) {
+    const listings = collection(db, 'listings');
+    const owned = doc(listings, 'owned');
+    await assertFails(getDoc(owned));
+    await assertFails(getDocs(query(listings, where('status', '==', 'open'))));
+    await assertFails(addDoc(listings, listingData()));
+    await assertFails(updateDoc(owned, { title: 'Yeni başlık' }));
+    await assertFails(deleteDoc(owned));
+  }
+});
+
+test('ilan sahibi düzenleyebilir ve kapatabilir, kimlik ve sayaç korunur', async () => {
+  await seedListing('owned');
+  const owned = doc(schoolAccount(), 'listings', 'owned');
+  await assertSucceeds(updateDoc(owned, { title: 'Yeni başlık', status: 'closed' }));
+  for (const changes of [{ ownerId: otherId }, { createdAt: Timestamp.fromMillis(3) },
+    { applicantCount: 1 }, { deadline: false }]) {
+    await assertFails(updateDoc(owned, changes));
+  }
+  await assertFails(updateDoc(doc(schoolAccount(otherId), 'listings', 'owned'), { title: 'Başka başlık' }));
+});
+
+test('ilanı sahibi ve yönetici silebilir, diğer öğrenciler silemez', async () => {
+  await seedListing('owned');
+  await seedListing('admin-delete');
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'users', 'fixture-admin'), { role: 'admin' });
+    await setDoc(doc(context.firestore(), 'users', otherId), { role: 'student' });
+  });
+  await assertFails(deleteDoc(doc(schoolAccount(otherId), 'listings', 'owned')));
+  await assertSucceeds(deleteDoc(doc(schoolAccount(), 'listings', 'owned')));
+  await assertSucceeds(deleteDoc(doc(schoolAccount('fixture-admin'), 'listings', 'admin-delete')));
+});
+
 const blockedPaths = [
-  'listings/fixture-listing',
   'applications/fixture-application',
   'notes/fixture-note',
   `notes/fixture-note/likes/${ownerId}`,
