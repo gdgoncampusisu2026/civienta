@@ -12,12 +12,61 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin';
+    }
+
+    // Metin ve liste sınırları ilan formuyla aynıdır (docs/data-model.md).
+    function validListing(data) {
+      let deadline = data.get('deadline', null);
+      return data.keys().hasOnly([
+          'ownerId', 'ownerType', 'orgName', 'title', 'description', 'requiredSkills',
+          'niceToHaveSkills', 'duration', 'weeklyHours', 'slots', 'deadline', 'status',
+          'applicantCount', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerType in ['startup', 'club', 'social']
+        && data.orgName is string && data.orgName.size() >= 1 && data.orgName.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 2000
+        && data.requiredSkills is list && data.requiredSkills.size() >= 1 && data.requiredSkills.size() <= 10
+        && data.niceToHaveSkills is list && data.niceToHaveSkills.size() <= 10
+        && data.duration in ['short', 'semester', 'long']
+        && data.weeklyHours is int && data.weeklyHours >= 1 && data.weeklyHours <= 40
+        && data.slots is int && data.slots >= 1 && data.slots <= 20
+        && (deadline == null || deadline is timestamp)
+        && data.status in ['draft', 'open', 'closed']
+        && data.applicantCount is int && data.applicantCount >= 0
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function canReadListing() {
+      return resource.data.status in ['open', 'closed'] || isOwner(resource.data.ownerId);
+    }
+
     match /users/{uid} {
       allow read: if isSchoolAccount();
       allow create: if isSchoolAccount() && isOwner(uid)
         && !request.resource.data.keys().hasAny(['role', 'email']);
       allow update: if isSchoolAccount() && isOwner(uid)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'email']);
+    }
+
+    match /listings/{listingId} {
+      allow get: if isSchoolAccount() && (resource == null || canReadListing());
+      allow list: if isSchoolAccount() && canReadListing();
+      allow create: if isSchoolAccount() && isOwner(request.resource.data.ownerId)
+        && validListing(request.resource.data) && request.resource.data.applicantCount == 0
+        // Tarihleri sunucu belirler; istemci ileri tarih verip ilanı listenin tepesinde tutamaz.
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isSchoolAccount() && isOwner(resource.data.ownerId)
+        && validListing(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'ownerId', 'createdAt', 'applicantCount'
+        ]);
+      allow delete: if isSchoolAccount() && (isOwner(resource.data.ownerId) || isAdmin());
     }
 
     match /{document=**} {

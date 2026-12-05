@@ -52,17 +52,19 @@ The email address is not stored here: it stays in Firebase Auth (and the auth to
 |---|---|---|
 | ownerId | string | uid of the poster |
 | ownerType | string | `startup`, `club`, `social` |
-| orgName | string | startup, club or project name |
-| title, description | string | |
-| requiredSkills | string[] | slugs |
-| niceToHaveSkills | string[] | slugs |
+| orgName | string | startup, club or project name, 1 to 80 chars |
+| title, description | string | title 1 to 80 chars, description 1 to 2000 |
+| requiredSkills | string[] | slugs, 1 to 10 |
+| niceToHaveSkills | string[] | slugs, at most 10 |
 | duration | string | `short` (under a month), `semester`, `long` |
-| weeklyHours | number | expected hours per week |
-| slots | number | how many people are needed |
+| weeklyHours | number | expected hours per week, 1 to 40 |
+| slots | number | how many people are needed, 1 to 20 |
 | deadline | timestamp? | optional application deadline |
 | status | string | `draft`, `open`, `closed` |
 | applicantCount | number | maintained in the apply batch |
-| createdAt, updatedAt | timestamp | |
+| createdAt, updatedAt | timestamp | server time: write them with `serverTimestamp()`, the rules reject any other value |
+
+The limits above are enforced by the security rules and match the listing form.
 
 ### `applications/{listingId}_{uid}`
 The id is `listingId` + `_` + applicant uid. This makes a second application to the same listing impossible.

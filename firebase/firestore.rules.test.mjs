@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  addDoc, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
+  serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where,
+} from 'firebase/firestore';
 import config from './firebase.json' with { type: 'json' };
 
 const ownerId = 'fixture-owner';
@@ -125,8 +128,171 @@ test('istemci korunan alanları içeren profilin üzerine yazamaz veya profili s
   await assertFails(deleteDoc(profile));
 });
 
+function listingData(overrides = {}) {
+  return {
+    ownerId, ownerType: 'club', orgName: 'Örnek Kulüp', title: 'Örnek İlan',
+    description: 'Örnek açıklama', requiredSkills: ['react'], niceToHaveSkills: [],
+    duration: 'short', weeklyHours: 4, slots: 2, deadline: null, status: 'open',
+    applicantCount: 0, createdAt: Timestamp.fromMillis(1), updatedAt: Timestamp.fromMillis(1),
+    ...overrides,
+  };
+}
+
+// İstemcinin gönderdiği geçerli ilan: tarihler sunucu saatidir.
+function newListingData(overrides = {}) {
+  return listingData({ createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...overrides });
+}
+
+async function seedListing(id, overrides) {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'listings', id), listingData(overrides));
+  });
+}
+
+test('doğrulanmış okul hesabı açık ve kapalı ilan detayını okuyabilir', async () => {
+  await seedListing('open');
+  await seedListing('closed', { status: 'closed' });
+  const db = schoolAccount(otherId);
+  for (const id of ['open', 'closed']) {
+    assert.equal((await assertSucceeds(getDoc(doc(db, 'listings', id)))).exists(), true);
+  }
+  assert.equal((await assertSucceeds(getDoc(doc(db, 'listings', 'missing')))).exists(), false);
+});
+
+test('taslak ilanı yalnız sahibi okuyabilir ve sorgulayabilir', async () => {
+  await seedListing('draft', { status: 'draft' });
+  const db = schoolAccount();
+  const other = schoolAccount(otherId);
+  await assertSucceeds(getDoc(doc(db, 'listings', 'draft')));
+  await assertFails(getDoc(doc(other, 'listings', 'draft')));
+  const drafts = query(collection(db, 'listings'), where('ownerId', '==', ownerId), where('status', '==', 'draft'));
+  assert.equal((await assertSucceeds(getDocs(drafts))).size, 1);
+  await assertFails(getDocs(collection(other, 'listings')));
+});
+
+const listingFilters = [where('ownerType', '==', 'club'), where('duration', '==', 'short'),
+  where('requiredSkills', 'array-contains-any', ['react', 'firebase'])];
+
+for (let mask = 0; mask < 8; mask += 1) {
+  test(`açık ilan listesi sıralama ve filtrelerle okunabilir (${mask})`, async () => {
+    await seedListing('older');
+    await seedListing('newer', { createdAt: Timestamp.fromMillis(2) });
+    await seedListing('draft', { status: 'draft' });
+    const listings = collection(schoolAccount(otherId), 'listings');
+    const feedFilters = [where('status', '==', 'open'),
+      ...listingFilters.filter((_, index) => mask & (1 << index)), orderBy('createdAt', 'desc')];
+    const result = await assertSucceeds(getDocs(query(listings, ...feedFilters, limit(10))));
+    assert.deepEqual(result.docs.map(({ id }) => id), ['newer', 'older']);
+    const next = await assertSucceeds(getDocs(query(listings, ...feedFilters, startAfter(result.docs[0]), limit(10))));
+    assert.deepEqual(next.docs.map(({ id }) => id), ['older']);
+  });
+}
+
+test('ilan formu null, eksik ya da Timestamp deadline ile kaydedilebilir', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  const data = newListingData();
+  await assertSucceeds(addDoc(listings, data));
+  await assertSucceeds(addDoc(listings, { ...data, deadline: Timestamp.fromMillis(3) }));
+  const { deadline, ...withoutDeadline } = data;
+  assert.equal(deadline, null);
+  await assertSucceeds(addDoc(listings, withoutDeadline));
+});
+
+test('ilan oluşturma sahiplik ve geçerli alan değerleri gerektirir', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  for (const overrides of [{ ownerId: otherId }, { deadline: 'yarın' }, { applicantCount: 1 },
+    { status: 'rejected' }, { ownerType: 'other' }, { duration: 'other' }, { slots: -1 }]) {
+    await assertFails(addDoc(listings, newListingData(overrides)));
+  }
+});
+
+test('doğrulanmamış ve okul dışı hesaplar ilan okuyamaz veya yazamaz', async () => {
+  await seedListing('owned');
+  for (const db of [environment.unauthenticatedContext().firestore(),
+    environment.authenticatedContext(ownerId, invalidSchoolAccounts[0][1]).firestore(),
+    environment.authenticatedContext(ownerId, { email: ownerEmail, email_verified: false }).firestore()]) {
+    const listings = collection(db, 'listings');
+    const owned = doc(listings, 'owned');
+    await assertFails(getDoc(owned));
+    await assertFails(getDocs(query(listings, where('status', '==', 'open'))));
+    await assertFails(addDoc(listings, newListingData()));
+    await assertFails(updateDoc(owned, { title: 'Yeni başlık', updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(owned));
+  }
+});
+
+test('ilan sahibi düzenleyebilir ve kapatabilir, kimlik ve sayaç korunur', async () => {
+  await seedListing('owned');
+  const owned = doc(schoolAccount(), 'listings', 'owned');
+  const update = (target, changes) => updateDoc(target, { ...changes, updatedAt: serverTimestamp() });
+  await assertSucceeds(update(owned, { title: 'Yeni başlık', status: 'closed' }));
+  for (const changes of [{ ownerId: otherId }, { createdAt: Timestamp.fromMillis(3) },
+    { applicantCount: 1 }, { deadline: false }]) {
+    await assertFails(update(owned, changes));
+  }
+  await assertFails(update(doc(schoolAccount(otherId), 'listings', 'owned'), { title: 'Başka başlık' }));
+});
+
+test('ilan tarihleri sunucu saati olmak zorunda', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  for (const time of [Timestamp.fromMillis(1), Timestamp.fromDate(new Date('2100-01-01'))]) {
+    await assertFails(addDoc(listings, newListingData({ createdAt: time })));
+    await assertFails(addDoc(listings, newListingData({ updatedAt: time })));
+  }
+  await seedListing('owned');
+  const owned = doc(listings, 'owned');
+  await assertFails(updateDoc(owned, { title: 'Yeni başlık' }));
+  await assertFails(updateDoc(owned, { title: 'Yeni başlık', updatedAt: Timestamp.fromDate(new Date('2100-01-01')) }));
+});
+
+const skillList = (length) => Array.from({ length }, (_, index) => `skill-${index}`);
+
+test('ilan metin, liste ve sayı sınırlarının içinde kalabilir', async () => {
+  const listings = collection(schoolAccount(), 'listings');
+  await assertSucceeds(addDoc(listings, newListingData({
+    orgName: 'a'.repeat(80), title: 'a'.repeat(80), description: 'a'.repeat(2000),
+    requiredSkills: skillList(10), niceToHaveSkills: skillList(10), weeklyHours: 40, slots: 20,
+  })));
+});
+
+const outOfBounds = [
+  ['boş kurum adı', { orgName: '' }],
+  ['uzun kurum adı', { orgName: 'a'.repeat(81) }],
+  ['boş başlık', { title: '' }],
+  ['uzun başlık', { title: 'a'.repeat(81) }],
+  ['boş açıklama', { description: '' }],
+  ['uzun açıklama', { description: 'a'.repeat(2001) }],
+  ['gerekli beceri yok', { requiredSkills: [] }],
+  ['çok gerekli beceri', { requiredSkills: skillList(11) }],
+  ['çok tercih edilen beceri', { niceToHaveSkills: skillList(11) }],
+  ['sıfır haftalık saat', { weeklyHours: 0 }],
+  ['fazla haftalık saat', { weeklyHours: 41 }],
+  ['sıfır kişi', { slots: 0 }],
+  ['fazla kişi', { slots: 21 }],
+];
+
+for (const [description, overrides] of outOfBounds) {
+  test(`sınır dışı ilan reddedilir (${description})`, async () => {
+    const listings = collection(schoolAccount(), 'listings');
+    await assertFails(addDoc(listings, newListingData(overrides)));
+    await seedListing('owned');
+    await assertFails(updateDoc(doc(listings, 'owned'), { ...overrides, updatedAt: serverTimestamp() }));
+  });
+}
+
+test('ilanı sahibi ve yönetici silebilir, diğer öğrenciler silemez', async () => {
+  await seedListing('owned');
+  await seedListing('admin-delete');
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'users', 'fixture-admin'), { role: 'admin' });
+    await setDoc(doc(context.firestore(), 'users', otherId), { role: 'student' });
+  });
+  await assertFails(deleteDoc(doc(schoolAccount(otherId), 'listings', 'owned')));
+  await assertSucceeds(deleteDoc(doc(schoolAccount(), 'listings', 'owned')));
+  await assertSucceeds(deleteDoc(doc(schoolAccount('fixture-admin'), 'listings', 'admin-delete')));
+});
+
 const blockedPaths = [
-  'listings/fixture-listing',
   'applications/fixture-application',
   'notes/fixture-note',
   `notes/fixture-note/likes/${ownerId}`,
