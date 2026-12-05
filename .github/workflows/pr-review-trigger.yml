@@ -24,22 +24,35 @@ jobs:
           DELIVERY: pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           node <<'JS'
-          const { createHmac } = require('node:crypto');
-          const { URL: url, SECRET, PR, ACTION, DELIVERY } = process.env;
-          const body = JSON.stringify({ type: 'pull_request', data: { repository: process.env.GITHUB_REPOSITORY, number: Number(PR), action: ACTION } });
-          const time = String(Math.floor(Date.now() / 1000));
-          const signature = createHmac('sha256', SECRET).update(`${time}.${DELIVERY}.${body}`).digest('hex');
-          fetch(url, {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-              'x-openbot-timestamp': time,
-              'x-openbot-delivery-id': DELIVERY,
-              'x-openbot-signature': `sha256=${signature}`,
-            },
-            body,
-          }).then((response) => {
-            // Bilgisayar kapalıysa PR kontrolü kırmızı olmasın; günlük kontrol yakalar.
-            console.log(`Yanıt: ${response.status}`);
-          }).catch(() => console.log('Webhook adresine ulaşılamadı.'));
+          (async () => {
+            const { createHmac } = require('node:crypto');
+            const { URL: url, SECRET, PR, ACTION, DELIVERY } = process.env;
+            if (!url || !SECRET) {
+              console.log('Webhook adresi veya sırrı tanımlı değil, bildirim atlandı.');
+              return;
+            }
+            const body = JSON.stringify({ type: 'pull_request', data: { repository: process.env.GITHUB_REPOSITORY, number: Number(PR), action: ACTION } });
+            const time = String(Math.floor(Date.now() / 1000));
+            const signature = createHmac('sha256', SECRET).update(`${time}.${DELIVERY}.${body}`).digest('hex');
+            try {
+              const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                  'content-type': 'application/json',
+                  'x-openbot-timestamp': time,
+                  'x-openbot-delivery-id': DELIVERY,
+                  'x-openbot-signature': `sha256=${signature}`,
+                },
+                body,
+              });
+              // Bilgisayar kapalıysa PR kontrolü kırmızı olmasın; hafta içi kontrolü yakalar.
+              if (!response.ok) {
+                console.log(`::warning::Webhook başarısız yanıt döndürdü: HTTP ${response.status}`);
+                return;
+              }
+              console.log(`Yanıt: ${response.status}`);
+            } catch {
+              console.log('::warning::Webhook adresine ulaşılamadı.');
+            }
+          })();
           JS
