@@ -34,7 +34,7 @@ Collection names, document ids and the links between collections are fixed. Fiel
 
 | Field | Type | Notes |
 |---|---|---|
-| displayName | string | from the school account |
+| displayName | string | typed by the user during onboarding (email and password sign-in provides no name), max 60 chars |
 | department | string | slug from `departments.json` |
 | classYear | number | 1 to 6 |
 | bio | string | free text, max 500 chars |

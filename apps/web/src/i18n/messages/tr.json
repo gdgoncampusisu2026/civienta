@@ -183,5 +183,77 @@
         "failed": "İlan yayınlanamadı. Bağlantını kontrol edip tekrar dene."
       }
     }
+  },
+  "profile": {
+    "loading": "Profil yükleniyor…",
+    "signInTitle": "Profil için giriş yap",
+    "signInDescription": "Profilleri görmek ve kendi profilini düzenlemek için okul hesabınla giriş yapmalısın.",
+    "signIn": "Giriş yap",
+    "notFoundTitle": "Profil bulunamadı",
+    "notFoundDescription": "Bu öğrenci henüz profilini tamamlamamış ya da bağlantı hatalı olabilir.",
+    "quotaTitle": "Bugünlük limit doldu",
+    "quotaDescription": "Civienta ücretsiz plandaki günlük limite ulaştı. Profil yaklaşık 11:00'de (İstanbul saati) yeniden yüklenebilecek.",
+    "failedTitle": "Profil yüklenemedi",
+    "failedDescription": "Bir sorun oluştu. Bağlantını kontrol edip tekrar dene.",
+    "retry": "Tekrar dene",
+    "backToListings": "İlanlara dön",
+    "view": {
+      "edit": "Profili düzenle",
+      "classYear": "{n}. sınıf",
+      "about": "Hakkında",
+      "noBio": "Henüz bir şey yazılmamış.",
+      "skills": "Beceriler",
+      "noSkills": "Beceri eklenmemiş.",
+      "links": "Bağlantılar"
+    },
+    "links": {
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "portfolio": "Portföy"
+    },
+    "form": {
+      "onboardingTitle": "Profilini oluştur",
+      "onboardingDescription": "Birkaç bilgiyle başlayalım. İlanlar ve takım arkadaşları bu bilgilere göre önerilecek. Sonra istediğin zaman değiştirebilirsin.",
+      "editTitle": "Profili düzenle",
+      "sectionBasics": "Temel bilgiler",
+      "sectionLinks": "Bağlantılar (isteğe bağlı)",
+      "displayName": "Ad soyad *",
+      "displayNameHint": "Diğer öğrencilere bu ad görünür.",
+      "department": "Bölüm *",
+      "departmentPlaceholder": "Bölümünü seç",
+      "classYear": "Sınıf *",
+      "classYearPlaceholder": "Sınıfını seç",
+      "classYearOption": "{n}. sınıf",
+      "bio": "Kısa biyografi",
+      "bioHint": "{count} / {max} karakter",
+      "bioPlaceholder": "Neler yapmayı seviyorsun, hangi projelerde yer almak istiyorsun?",
+      "skillsHint": "Listede olmayan beceri eklenemez.",
+      "submitOnboarding": "Profili oluştur",
+      "submitEdit": "Değişiklikleri kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "errors": {
+        "invalid": "Lütfen işaretli alanları düzelt.",
+        "displayName": "Adını yaz.",
+        "displayNameLength": "Ad en fazla {max} karakter olabilir.",
+        "department": "Bölümünü seç.",
+        "classYear": "Sınıfını seç.",
+        "bio": "Hakkında en fazla {max} karakter olabilir.",
+        "skills": "En az bir beceri seç.",
+        "url": "Geçerli bir https:// adresi yaz.",
+        "github": "Bir github.com adresi yaz.",
+        "linkedin": "Bir linkedin.com adresi yaz.",
+        "failed": "Profil kaydedilemedi. Bağlantını kontrol edip tekrar dene.",
+        "quota": "Bugünlük limit doldu. Yaklaşık 11:00'de (İstanbul saati) tekrar dene."
+      },
+      "classYearHint": "1–6",
+      "sectionSkills": "Beceriler *",
+      "skillsPick": "Listeden seç",
+      "linkPlaceholders": {
+        "github": "https://github.com/kullanici",
+        "linkedin": "https://linkedin.com/in/kullanici",
+        "portfolio": "https://"
+      }
+    }
   }
 }

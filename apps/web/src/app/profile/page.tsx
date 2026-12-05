@@ -1,3 +1,5 @@
+import { MyProfileView } from "@/features/profile/profile-pages";
+
 export default function Page() {
-  return <div>profile</div>;
+  return <MyProfileView />;
 }
