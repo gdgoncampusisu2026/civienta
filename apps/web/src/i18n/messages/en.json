@@ -183,5 +183,77 @@
         "failed": "The listing could not be published. Check your connection and try again."
       }
     }
+  },
+  "profile": {
+    "loading": "Loading profile…",
+    "signInTitle": "Sign in to see profiles",
+    "signInDescription": "Sign in with your school account to see profiles and edit your own.",
+    "signIn": "Sign in",
+    "notFoundTitle": "Profile not found",
+    "notFoundDescription": "This student has not finished their profile yet, or the link may be wrong.",
+    "quotaTitle": "Daily limit reached",
+    "quotaDescription": "Civienta has reached the daily limit of its free plan. The profile can be loaded again at about 11:00 (Istanbul time).",
+    "failedTitle": "Could not load the profile",
+    "failedDescription": "Something went wrong. Check your connection and try again.",
+    "retry": "Try again",
+    "backToListings": "Back to listings",
+    "view": {
+      "edit": "Edit profile",
+      "classYear": "Year {n}",
+      "about": "About",
+      "noBio": "Nothing written yet.",
+      "skills": "Skills",
+      "noSkills": "No skills added.",
+      "links": "Links"
+    },
+    "links": {
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "portfolio": "Portfolio"
+    },
+    "form": {
+      "onboardingTitle": "Create your profile",
+      "onboardingDescription": "Let's start with a few details. Listings and teammates are suggested based on them. You can change them any time.",
+      "editTitle": "Edit profile",
+      "sectionBasics": "Basics",
+      "sectionLinks": "Links (optional)",
+      "displayName": "Full name *",
+      "displayNameHint": "Other students see this name.",
+      "department": "Department *",
+      "departmentPlaceholder": "Choose your department",
+      "classYear": "Year *",
+      "classYearPlaceholder": "Choose your year",
+      "classYearOption": "Year {n}",
+      "bio": "Short bio",
+      "bioHint": "{count} / {max} characters",
+      "bioPlaceholder": "What do you like doing, and which projects would you like to join?",
+      "skillsHint": "Skills that are not in the list cannot be added.",
+      "submitOnboarding": "Create profile",
+      "submitEdit": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "errors": {
+        "invalid": "Please fix the marked fields.",
+        "displayName": "Enter your name.",
+        "displayNameLength": "The name can be at most {max} characters.",
+        "department": "Choose your department.",
+        "classYear": "Choose your year.",
+        "bio": "About can be at most {max} characters.",
+        "skills": "Choose at least one skill.",
+        "url": "Enter a valid https:// address.",
+        "github": "Enter a github.com address.",
+        "linkedin": "Enter a linkedin.com address.",
+        "failed": "Could not save the profile. Check your connection and try again.",
+        "quota": "Daily limit reached. Try again at about 11:00 (Istanbul time)."
+      },
+      "classYearHint": "1–6",
+      "sectionSkills": "Skills *",
+      "skillsPick": "Choose from the list",
+      "linkPlaceholders": {
+        "github": "https://github.com/username",
+        "linkedin": "https://linkedin.com/in/username",
+        "portfolio": "https://"
+      }
+    }
   }
 }
