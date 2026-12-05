@@ -44,6 +44,8 @@ Collection names, document ids and the links between collections are fixed. Fiel
 | onboarded | boolean | false until the profile form is completed |
 | createdAt, updatedAt | timestamp | |
 
+The rules enforce the limits of the profile form: `displayName` 1 to 60 chars, `department` up to 80, `classYear` 1 to 6, `bio` up to 500, at most 15 `skills`, `links` only `github`, `linkedin`, `portfolio` (`https://`, up to 500 chars). Clients can write only the fields in this table (not `role`), and `createdAt` / `updatedAt` must be `serverTimestamp()`.
+
 The email address is not stored here: it stays in Firebase Auth (and the auth token), and clients cannot add an `email` field. Without Cloud Functions nothing could write it safely, and every signed-in student can read profiles.
 
 ### `listings/{listingId}`

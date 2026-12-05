@@ -309,3 +309,56 @@ for (const path of blockedPaths) {
     await assertFails(setDoc(document, { fixture: true }));
   });
 }
+
+// Profil formunun gönderdiği biçim.
+function profileForm(overrides = {}) {
+  return {
+    displayName: 'Örnek Öğrenci', department: 'software-engineering', classYear: 3, bio: 'Örnek',
+    skills: ['react'], links: { github: 'https://github.com/ornek' }, onboarded: true,
+    updatedAt: serverTimestamp(), ...overrides,
+  };
+}
+
+test('profil formu sınır değerlerle oluşturulabilir ve güncellenebilir', async () => {
+  const profile = doc(schoolAccount(newUserId), 'users', newUserId);
+  await assertSucceeds(setDoc(profile, profileForm({
+    displayName: 'a'.repeat(60), classYear: 6, bio: 'a'.repeat(500),
+    skills: Array.from({ length: 15 }, (_, index) => `skill-${index}`),
+    links: { github: 'https://github.com/a', linkedin: 'https://linkedin.com/in/a', portfolio: 'https://example.org' },
+    createdAt: serverTimestamp(),
+  })));
+  await assertSucceeds(updateDoc(profile, profileForm({ bio: '', links: {}, classYear: 1 })));
+});
+
+const invalidProfileFields = [
+  ['boş ad', { displayName: '' }],
+  ['uzun ad', { displayName: 'a'.repeat(61) }],
+  ['boş bölüm', { department: '' }],
+  ['metin olarak sınıf', { classYear: '3' }],
+  ['sıfırıncı sınıf', { classYear: 0 }],
+  ['yedinci sınıf', { classYear: 7 }],
+  ['uzun biyografi', { bio: 'a'.repeat(501) }],
+  ['çok beceri', { skills: Array.from({ length: 16 }, (_, index) => `skill-${index}`) }],
+  ['liste olmayan beceri', { skills: 'react' }],
+  ['https olmayan bağlantı', { links: { github: 'javascript:alert(1)' } }],
+  ['bilinmeyen bağlantı', { links: { twitter: 'https://example.org' } }],
+  ['uzun bağlantı', { links: { portfolio: `https://example.org/${'a'.repeat(500)}` } }],
+  ['mantıksal olmayan onboarded', { onboarded: 'true' }],
+  ['bilinmeyen alan', { verified: true }],
+  ['istemci tarihi', { updatedAt: Timestamp.fromDate(new Date('2100-01-01')) }],
+];
+
+for (const [description, overrides] of invalidProfileFields) {
+  test(`geçersiz profil alanı reddedilir (${description})`, async () => {
+    const created = doc(schoolAccount(newUserId), 'users', newUserId);
+    await assertFails(setDoc(created, profileForm(overrides)));
+    await assertFails(updateDoc(doc(schoolAccount(), 'users', ownerId), profileForm(overrides)));
+  });
+}
+
+test('profilin oluşturulma tarihi istemciden seçilemez ve sonradan değiştirilemez', async () => {
+  const profile = doc(schoolAccount(newUserId), 'users', newUserId);
+  await assertFails(setDoc(profile, profileForm({ createdAt: Timestamp.fromMillis(1) })));
+  await assertSucceeds(setDoc(profile, profileForm({ createdAt: serverTimestamp() })));
+  await assertFails(updateDoc(profile, { createdAt: serverTimestamp() }));
+});

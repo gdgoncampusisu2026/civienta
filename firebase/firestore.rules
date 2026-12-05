@@ -44,12 +44,47 @@ service cloud.firestore {
       return resource.data.status in ['open', 'closed'] || isOwner(resource.data.ownerId);
     }
 
+    // İstemcinin yazabildiği profil alanları. `role` ve `email` listede olmadığı için yazılamaz.
+    function userFields() {
+      return ['displayName', 'department', 'classYear', 'bio', 'skills', 'links',
+        'onboarded', 'createdAt', 'updatedAt'];
+    }
+
+    function validLink(links, key) {
+      return !(key in links)
+        || (links[key] is string && links[key].matches('https://.*') && links[key].size() <= 500);
+    }
+
+    function validLinks(links) {
+      return links is map && links.keys().hasOnly(['github', 'linkedin', 'portfolio'])
+        && validLink(links, 'github') && validLink(links, 'linkedin') && validLink(links, 'portfolio');
+    }
+
+    // Yalnız yazılan alanlar denetlenir; sınırlar profil formuyla aynıdır (docs/data-model.md).
+    function validUserChange(data, changed) {
+      return changed.hasOnly(userFields())
+        && (!('displayName' in changed) || (data.displayName is string
+          && data.displayName.size() >= 1 && data.displayName.size() <= 60))
+        && (!('department' in changed) || (data.department is string
+          && data.department.size() >= 1 && data.department.size() <= 80))
+        && (!('classYear' in changed) || (data.classYear is int
+          && data.classYear >= 1 && data.classYear <= 6))
+        && (!('bio' in changed) || (data.bio is string && data.bio.size() <= 500))
+        && (!('skills' in changed) || (data.skills is list && data.skills.size() <= 15))
+        && (!('links' in changed) || validLinks(data.links))
+        && (!('onboarded' in changed) || data.onboarded is bool)
+        && (!('createdAt' in changed) || data.createdAt == request.time)
+        && (!('updatedAt' in changed) || data.updatedAt == request.time);
+    }
+
     match /users/{uid} {
       allow read: if isSchoolAccount();
       allow create: if isSchoolAccount() && isOwner(uid)
-        && !request.resource.data.keys().hasAny(['role', 'email']);
+        && validUserChange(request.resource.data, request.resource.data.keys().toSet());
       allow update: if isSchoolAccount() && isOwner(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'email']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt'])
+        && validUserChange(request.resource.data,
+          request.resource.data.diff(resource.data).affectedKeys());
     }
 
     match /listings/{listingId} {
