@@ -86,3 +86,29 @@ export function ApplicationsHeader({
     </header>
   );
 }
+
+// D-09 yükleniyor durumu: metin + iskelet satırlar (boş durum yükleme bitmeden görünmez).
+export function ApplicationsLoadingSkeleton() {
+  const t = useMessages().applications.pages;
+
+  return (
+    <div className="space-y-4" role="status" aria-live="polite">
+      <p className="text-center text-sm text-muted-foreground">{t.loading}</p>
+      <ul className="space-y-3" aria-hidden>
+        {[0, 1, 2].map((index) => (
+          <li
+            key={index}
+            className="animate-pulse rounded-lg border bg-card p-5 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="h-5 w-24 rounded-full bg-muted" />
+              <div className="h-4 w-32 rounded bg-muted" />
+            </div>
+            <div className="h-5 w-2/3 rounded bg-muted" />
+            <div className="h-4 w-5/6 rounded bg-muted" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

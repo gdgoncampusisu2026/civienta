@@ -481,6 +481,17 @@ test('yalnız ilan sahibi kabul veya ret verebilir, başvuran yalnız bekleyen b
   }));
 });
 
+test('başvuran ve ilan sahibi dışındaki hesaplar veya girişsiz kullanıcı başvuruyu güncelleyemez', async () => {
+  await seedListing(applicationListingId);
+  await assertSucceeds(submitApplication(schoolAccount(otherId), otherId));
+  const thirdPartyDoc = doc(schoolAccount('fixture-observer'), 'applications', applicationId);
+  const unauthDoc = doc(environment.unauthenticatedContext().firestore(), 'applications', applicationId);
+  for (const status of ['accepted', 'rejected']) {
+    await assertFails(updateDoc(thirdPartyDoc, { status, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(unauthDoc, { status, updatedAt: serverTimestamp() }));
+  }
+});
+
 test('tamamlanmış başvuru yalnız ilan sahibi tarafından ve özel mesaj silinerek oluşturulur', async () => {
   await seedListing(applicationListingId);
   await assertSucceeds(submitApplication(schoolAccount(otherId), otherId));

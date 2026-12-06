@@ -49,6 +49,12 @@ export type UserSummary = {
   hasContactLinks: boolean;
 };
 
+export type ListingFilterOption = {
+  id: string;
+  title: string;
+  createdAtMs: number;
+};
+
 // Okuma kotası için ~5 dakikalık istemci önbelleği (docs/data-model.md, Spark kotası).
 const cacheMs = 5 * 60 * 1000;
 const applicationCache = new Map<
@@ -66,6 +72,10 @@ const incomingApplicationsCache = new Map<
 const userSummaryCache = new Map<
   string,
   { summary: UserSummary | null; at: number }
+>();
+const myListingsFilterCache = new Map<
+  string,
+  { listings: ListingFilterOption[]; at: number }
 >();
 // Aynı sayfadaki eşzamanlı isteklerde aynı kullanıcıyı tekrar okumamak için beklemedeki istekler.
 const inFlightUserSummaries = new Map<string, Promise<UserSummary | null>>();
@@ -229,6 +239,36 @@ export async function getIncomingApplications(
   };
   incomingApplicationsCache.set(cacheKey, { page, at: Date.now() });
   return page;
+}
+
+// Gelen başvurular ilan filtresi ve "Henüz ilanın yok" kontrolü için kullanıcının kendi ilanları.
+// Yeni index gerekmemesi için sorguda orderBy kullanılmaz; sıralama istemcide createdAt'e göre yapılır.
+export async function getMyListingsForFilter(
+  uid: string,
+): Promise<ListingFilterOption[]> {
+  const cached = myListingsFilterCache.get(uid);
+  if (cached && fresh(cached.at)) return cached.listings;
+
+  const snapshot = await getDocsFromServer(
+    query(listingsRef, where("ownerId", "==", uid), limit(20)),
+  );
+  const listings = snapshot.docs
+    .map((document) => {
+      const data = document.data();
+      const createdAt = data.createdAt as Timestamp | null | undefined;
+      return {
+        id: document.id,
+        title: typeof data.title === "string" ? data.title : "",
+        createdAtMs:
+          createdAt && typeof createdAt.toMillis === "function"
+            ? createdAt.toMillis()
+            : 0,
+      };
+    })
+    .sort((a, b) => b.createdAtMs - a.createdAtMs);
+
+  myListingsFilterCache.set(uid, { listings, at: Date.now() });
+  return listings;
 }
 
 // Başvuran veya kabul edilen ilanın sahibi için profil özeti. Aynı `uid` bellekte önbelleklenir.

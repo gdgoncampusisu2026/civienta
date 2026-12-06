@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useEffect, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { interpolate } from "@/i18n/interpolate";
@@ -9,6 +9,7 @@ import { useMessages } from "@/i18n/provider";
 type DecisionDialogProps = {
   decision: "accepted" | "rejected";
   applicantName: string;
+  applicantMeta?: string;
   listingTitle: string;
   submitting: boolean;
   error: string;
@@ -16,10 +17,12 @@ type DecisionDialogProps = {
   onConfirm: () => void;
 };
 
-// Masaüstünde ortalanmış pencere (D-08b/c), mobilde alt sayfa (M-08b/c).
+// Masaüstünde ortalanmış onay penceresi (D-08b/c), mobilde alt sayfa (M-08b/c).
+// AlertDialog davranışı: X düğmesi yok, karartmaya tıklama kapatmaz; Escape ve Vazgeç kapatır.
 export function DecisionDialog({
   decision,
   applicantName,
+  applicantMeta,
   listingTitle,
   submitting,
   error,
@@ -28,7 +31,11 @@ export function DecisionDialog({
 }: DecisionDialogProps) {
   const t = useMessages().applications.decision;
   const titleId = useId();
+  const descriptionId = useId();
   const isAccept = decision === "accepted";
+  const applicantSummary = applicantMeta
+    ? `${applicantName} · ${applicantMeta}`
+    : applicantName;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -39,42 +46,44 @@ export function DecisionDialog({
   }, [submitting, onCancel]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 sm:items-center sm:p-4"
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !submitting) onCancel();
-      }}
-    >
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 sm:items-center sm:p-4">
       <div
-        role="dialog"
+        role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         className="w-full max-w-md rounded-t-2xl border bg-background p-6 shadow-lg sm:rounded-xl"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted sm:hidden" />
 
-        <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold">
-            {isAccept ? t.acceptTitle : t.rejectTitle}
-          </h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onCancel}
-            disabled={submitting}
-            aria-label={t.close}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-        </div>
+        <h2 id={titleId} className="text-lg font-semibold">
+          {isAccept ? t.acceptTitle : t.rejectTitle}
+        </h2>
 
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p id={descriptionId} className="mt-2 text-sm text-muted-foreground">
           {interpolate(isAccept ? t.acceptDescription : t.rejectDescription, {
             name: applicantName,
-            listing: listingTitle,
           })}
         </p>
+
+        <dl className="mt-4 space-y-2 rounded-md border bg-muted/30 p-3 text-sm">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+            <dt className="shrink-0 text-xs font-medium text-muted-foreground">
+              {t.applicantLabel}
+            </dt>
+            <dd className="min-w-0 font-medium sm:text-right">
+              {applicantSummary}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+            <dt className="shrink-0 text-xs font-medium text-muted-foreground">
+              {t.listingLabel}
+            </dt>
+            <dd className="min-w-0 font-medium sm:text-right">
+              {listingTitle}
+            </dd>
+          </div>
+        </dl>
 
         <div className="mt-4 flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />

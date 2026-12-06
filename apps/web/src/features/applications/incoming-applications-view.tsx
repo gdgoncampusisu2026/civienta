@@ -1,28 +1,32 @@
 "use client";
 
-import { Inbox, LogIn, TriangleAlert } from "lucide-react";
+import { Inbox, LogIn, ShieldAlert, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useAuthUser } from "@/features/auth/use-auth-user";
+import { getListing } from "@/features/listings/api";
 import { StatePanel } from "@/features/listings/state-panel";
 import { departmentLabel } from "@/features/profile/options";
+import { useProfile } from "@/features/profile/use-profile";
 import { interpolate } from "@/i18n/interpolate";
 import { useLocale, useMessages } from "@/i18n/provider";
 import {
   applicationsPageSize,
   getApplicationById,
   getIncomingApplications,
+  getMyListingsForFilter,
   getUserSummaries,
   isPermissionDeniedError,
   isQuotaError,
   respondToApplication,
   type ApplicationCursor,
+  type ListingFilterOption,
   type UserSummary,
 } from "./api";
 import {
   ApplicationsHeader,
+  ApplicationsLoadingSkeleton,
   applicationStatusBadgeClass,
   formatApplicationDate,
 } from "./applications-header";
@@ -31,12 +35,14 @@ import type { Application } from "./types";
 
 type ListState =
   | { status: "loading" }
+  | { status: "unauthorized" }
   | { status: "error"; kind: "quota" | "denied" | "failed" }
   | {
       status: "ready";
       applications: Application[];
       cursor: ApplicationCursor | null;
       hasMore: boolean;
+      hasListings: boolean;
     };
 
 type PendingDecision = {
@@ -51,7 +57,7 @@ function initialsFor(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-// Gelen başvurular sayfası (D-08, D-08b/c, D-08d, M-08, M-08b/c, M-08d).
+// Gelen başvurular sayfası (D-08, D-08b/c/d, D-09, M-08, M-08b/c/d).
 export function IncomingApplicationsView() {
   const t = useMessages().applications;
   const profileMessages = useMessages().profile;
@@ -60,7 +66,14 @@ export function IncomingApplicationsView() {
   const searchParams = useSearchParams();
   const selectedListingId = searchParams.get("listing")?.trim() || "";
 
-  const { user, loading: authLoading } = useAuthUser();
+  const { state: profileState, retry: retryProfile } = useProfile();
+  const user = profileState.status === "ready" ? profileState.user : null;
+  const needsOnboarding =
+    profileState.status === "ready" && profileState.profile?.onboarded !== true;
+
+  useEffect(() => {
+    if (needsOnboarding) router.replace("/onboarding");
+  }, [router, needsOnboarding]);
 
   const [result, setResult] = useState<{
     key: string;
@@ -69,10 +82,10 @@ export function IncomingApplicationsView() {
   const [applicantSummaries, setApplicantSummaries] = useState<
     Record<string, UserSummary | null>
   >({});
-  // İlan filtresi seçenekleri yüklenen başvurulardan türetilir; ek Firestore sorgusu yapılmaz.
-  const [knownListings, setKnownListings] = useState<Record<string, string>>(
-    {},
-  );
+  // İlan filtresi seçenekleri kullanıcının kendi ilanlarından (getMyListingsForFilter) gelir.
+  const [myListings, setMyListings] = useState<ListingFilterOption[]>([]);
+  const [extraListingOption, setExtraListingOption] =
+    useState<ListingFilterOption | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState("");
@@ -80,65 +93,122 @@ export function IncomingApplicationsView() {
     useState<PendingDecision | null>(null);
   const [deciding, setDeciding] = useState(false);
   const [decisionError, setDecisionError] = useState("");
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<"accepted" | "rejected" | null>(
+    null,
+  );
 
-  const requestKey = user
-    ? `${user.uid}:${selectedListingId}:${reloadKey}`
-    : "";
+  const requestKey =
+    user && !needsOnboarding
+      ? `${user.uid}:${selectedListingId}:${reloadKey}`
+      : "";
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || needsOnboarding) return;
     let active = true;
-    getIncomingApplications(
-      user.uid,
-      selectedListingId ? { listingId: selectedListingId } : {},
-      null,
-    )
-      .then((page) => {
-        if (!active) return;
+
+    async function load() {
+      if (!user) return;
+      const ownedListings = await getMyListingsForFilter(user.uid);
+      if (!active) return;
+      setMyListings(ownedListings);
+
+      // ?listing= verilmişse önce kendi ilan listesinde ara; yoksa getListing ile sahipliği doğrula.
+      if (selectedListingId) {
+        const matchedOwned = ownedListings.find(
+          (item) => item.id === selectedListingId,
+        );
+        if (!matchedOwned) {
+          let listing = null;
+          try {
+            listing = await getListing(selectedListingId);
+          } catch (error) {
+            if (isPermissionDeniedError(error)) {
+              if (active) {
+                setResult({
+                  key: requestKey,
+                  state: { status: "unauthorized" },
+                });
+              }
+              return;
+            }
+            throw error;
+          }
+          if (!active) return;
+          if (!listing || listing.ownerId !== user.uid) {
+            setResult({ key: requestKey, state: { status: "unauthorized" } });
+            return;
+          }
+          setExtraListingOption({
+            id: listing.id,
+            title: listing.title,
+            createdAtMs: listing.createdAt?.toMillis() ?? 0,
+          });
+        } else {
+          setExtraListingOption(null);
+        }
+      } else {
+        setExtraListingOption(null);
+      }
+
+      // Kullanıcının hiç ilanı yoksa (ve ?listing= yoksa) başvuru sorgusu çalıştırmadan boş durum göster.
+      if (!selectedListingId && ownedListings.length === 0) {
         setResult({
           key: requestKey,
           state: {
             status: "ready",
-            applications: page.applications,
-            cursor: page.cursor,
-            hasMore: page.hasMore,
+            applications: [],
+            cursor: null,
+            hasMore: false,
+            hasListings: false,
           },
         });
-        setKnownListings((current) => {
-          const next = { ...current };
-          for (const item of page.applications) {
-            if (item.listingId && item.listingTitle) {
-              next[item.listingId] = item.listingTitle;
-            }
-          }
-          return next;
-        });
-        const applicantIds = page.applications.map((item) => item.applicantId);
-        if (applicantIds.length > 0) {
-          getUserSummaries(applicantIds).then((map) => {
-            if (!active) return;
-            setApplicantSummaries((current) => ({
-              ...current,
-              ...Object.fromEntries(map),
-            }));
-          });
-        }
-      })
-      .catch((error) => {
-        console.error("Gelen başvurular yüklenemedi:", error);
-        if (!active) return;
-        const kind = isQuotaError(error)
-          ? "quota"
-          : isPermissionDeniedError(error)
-            ? "denied"
-            : "failed";
-        setResult({ key: requestKey, state: { status: "error", kind } });
+        return;
+      }
+
+      const page = await getIncomingApplications(
+        user.uid,
+        selectedListingId ? { listingId: selectedListingId } : {},
+        null,
+      );
+      if (!active) return;
+
+      setResult({
+        key: requestKey,
+        state: {
+          status: "ready",
+          applications: page.applications,
+          cursor: page.cursor,
+          hasMore: page.hasMore,
+          hasListings: true,
+        },
       });
+      const applicantIds = page.applications.map((item) => item.applicantId);
+      if (applicantIds.length > 0) {
+        getUserSummaries(applicantIds).then((map) => {
+          if (!active) return;
+          setApplicantSummaries((current) => ({
+            ...current,
+            ...Object.fromEntries(map),
+          }));
+        });
+      }
+    }
+
+    load().catch((error) => {
+      console.error("Gelen başvurular yüklenemedi:", error);
+      if (!active) return;
+      const kind = isQuotaError(error)
+        ? "quota"
+        : isPermissionDeniedError(error)
+          ? "denied"
+          : "failed";
+      setResult({ key: requestKey, state: { status: "error", kind } });
+    });
+
     return () => {
       active = false;
     };
-  }, [user, selectedListingId, requestKey]);
+  }, [user, needsOnboarding, selectedListingId, requestKey]);
 
   async function loadMore() {
     if (
@@ -164,21 +234,12 @@ export function IncomingApplicationsView() {
         return {
           ...current,
           state: {
-            status: "ready",
+            ...current.state,
             applications: [...current.state.applications, ...next.applications],
             cursor: next.cursor,
             hasMore: next.hasMore,
           },
         };
-      });
-      setKnownListings((current) => {
-        const updated = { ...current };
-        for (const item of next.applications) {
-          if (item.listingId && item.listingTitle) {
-            updated[item.listingId] = item.listingTitle;
-          }
-        }
-        return updated;
       });
       const applicantIds = next.applications.map((item) => item.applicantId);
       if (applicantIds.length > 0) {
@@ -218,7 +279,7 @@ export function IncomingApplicationsView() {
     const { application, decision } = pendingDecision;
     setDeciding(true);
     setDecisionError("");
-    setFeedback("");
+    setFeedback(null);
 
     try {
       const updatedAt = await respondToApplication(application.id, decision);
@@ -228,11 +289,7 @@ export function IncomingApplicationsView() {
         updatedAt,
       });
       setPendingDecision(null);
-      setFeedback(
-        decision === "accepted"
-          ? t.decision.acceptedFeedback
-          : t.decision.rejectedFeedback,
-      );
+      setFeedback(decision);
     } catch (error) {
       console.error("Başvuru yanıtlanamadı:", error);
       if (isQuotaError(error)) {
@@ -255,7 +312,7 @@ export function IncomingApplicationsView() {
   }
 
   function handleFilterChange(listingId: string) {
-    setFeedback("");
+    setFeedback(null);
     if (listingId) {
       router.replace(
         `/applications/incoming?listing=${encodeURIComponent(listingId)}`,
@@ -265,18 +322,16 @@ export function IncomingApplicationsView() {
     }
   }
 
-  if (authLoading) {
+  if (profileState.status === "loading" || needsOnboarding) {
     return (
       <div className="space-y-6">
         <ApplicationsHeader activeTab="incoming" />
-        <p className="py-14 text-center text-sm text-muted-foreground">
-          {t.pages.loading}
-        </p>
+        <ApplicationsLoadingSkeleton />
       </div>
     );
   }
 
-  if (!user) {
+  if (profileState.status === "signed-out") {
     return (
       <div className="space-y-6">
         <ApplicationsHeader activeTab="incoming" />
@@ -293,53 +348,101 @@ export function IncomingApplicationsView() {
     );
   }
 
+  if (profileState.status === "error") {
+    return (
+      <div className="space-y-6">
+        <ApplicationsHeader activeTab="incoming" />
+        <StatePanel
+          icon={TriangleAlert}
+          title={
+            profileState.quota ? t.pages.quotaTitle : t.pages.failedTitle
+          }
+          description={
+            profileState.quota
+              ? t.pages.quotaDescription
+              : t.pages.failedDescription
+          }
+        >
+          {!profileState.quota && (
+            <Button variant="outline" onClick={retryProfile}>
+              {t.pages.retry}
+            </Button>
+          )}
+        </StatePanel>
+      </div>
+    );
+  }
+
   const state: ListState =
     result?.key === requestKey ? result.state : { status: "loading" };
 
-  const filterOptions = Object.entries(knownListings);
+  const filterOptions = extraListingOption
+    ? [extraListingOption, ...myListings]
+    : myListings;
   const selectedOutsideKnown =
-    selectedListingId !== "" && !(selectedListingId in knownListings);
+    selectedListingId !== "" &&
+    !filterOptions.some((option) => option.id === selectedListingId);
+  // Hiç ilanı olmayan kullanıcıda ve yetkisiz ?listing= durumunda filtre gizlenir (D-08d, D-09).
+  const showFilter =
+    state.status !== "unauthorized" &&
+    !(state.status === "ready" && !state.hasListings);
 
   return (
     <div className="space-y-6">
       <ApplicationsHeader activeTab="incoming" />
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            {t.incoming.filterLabel}
-          </span>
-          <select
-            aria-label={t.incoming.filterLabel}
-            value={selectedListingId}
-            onChange={(event) => handleFilterChange(event.target.value)}
-            className="h-9 min-w-56 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      {showFilter && (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium text-muted-foreground">
+              {t.incoming.filterLabel}
+            </span>
+            <select
+              aria-label={t.incoming.filterLabel}
+              value={selectedListingId}
+              onChange={(event) => handleFilterChange(event.target.value)}
+              className="h-9 min-w-56 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <option value="">{t.incoming.allListings}</option>
+              {filterOptions.map(({ id, title }) => (
+                <option key={id} value={id}>
+                  {title}
+                </option>
+              ))}
+              {selectedOutsideKnown && (
+                <option value={selectedListingId}>
+                  {t.incoming.selectedListingFallback}
+                </option>
+              )}
+            </select>
+          </label>
+
+          {feedback && (
+            <p role="status" className="text-sm font-medium text-success">
+              {feedback === "accepted"
+                ? t.decision.acceptedFeedback
+                : t.decision.rejectedFeedback}
+            </p>
+          )}
+        </div>
+      )}
+
+      {state.status === "loading" && <ApplicationsLoadingSkeleton />}
+
+      {state.status === "unauthorized" && (
+        <StatePanel
+          icon={ShieldAlert}
+          title={t.incoming.unauthorizedTitle}
+          description={t.incoming.unauthorizedDescription}
+        >
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleFilterChange("")}
           >
-            <option value="">{t.incoming.allListings}</option>
-            {filterOptions.map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-            {selectedOutsideKnown && (
-              <option value={selectedListingId}>
-                {t.incoming.selectedListingFallback}
-              </option>
-            )}
-          </select>
-        </label>
-
-        {feedback && (
-          <p role="status" className="text-sm font-medium text-success">
-            {feedback}
-          </p>
-        )}
-      </div>
-
-      {state.status === "loading" && (
-        <p className="py-14 text-center text-sm text-muted-foreground">
-          {t.pages.loading}
-        </p>
+            {t.incoming.backToIncoming}
+          </Button>
+        </StatePanel>
       )}
 
       {state.status === "error" && (
@@ -375,17 +478,25 @@ export function IncomingApplicationsView() {
         <StatePanel
           icon={Inbox}
           title={
-            selectedListingId
-              ? t.incoming.emptyFilteredTitle
-              : t.incoming.emptyTitle
+            !state.hasListings
+              ? t.incoming.noListingsTitle
+              : selectedListingId
+                ? t.incoming.emptyFilteredTitle
+                : t.incoming.emptyTitle
           }
           description={
-            selectedListingId
-              ? t.incoming.emptyFilteredDescription
-              : t.incoming.emptyDescription
+            !state.hasListings
+              ? t.incoming.noListingsDescription
+              : selectedListingId
+                ? t.incoming.emptyFilteredDescription
+                : t.incoming.emptyDescription
           }
         >
-          {selectedListingId ? (
+          {!state.hasListings ? (
+            <Link href="/listings/new" className={buttonVariants()}>
+              {t.incoming.createListing}
+            </Link>
+          ) : selectedListingId ? (
             <Button
               type="button"
               variant="outline"
@@ -394,8 +505,8 @@ export function IncomingApplicationsView() {
               {t.incoming.showAllListings}
             </Button>
           ) : (
-            <Link href="/listings" className={buttonVariants()}>
-              {t.my.browseListings}
+            <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
+              {t.incoming.goToListings}
             </Link>
           )}
         </StatePanel>
@@ -489,6 +600,22 @@ export function IncomingApplicationsView() {
                         </span>
                       )}
 
+                      {item.status === "withdrawn" && (
+                        <span className="text-xs text-muted-foreground">
+                          {interpolate(t.incoming.withdrawnAt, {
+                            date: decidedDate,
+                          })}
+                        </span>
+                      )}
+
+                      {item.status === "completed" && (
+                        <span className="text-xs text-muted-foreground">
+                          {interpolate(t.incoming.completedAt, {
+                            date: decidedDate,
+                          })}
+                        </span>
+                      )}
+
                       <div className="flex flex-wrap items-center gap-2">
                         {item.status === "pending" && (
                           <>
@@ -540,7 +667,7 @@ export function IncomingApplicationsView() {
                         <p className="whitespace-pre-line">{item.message}</p>
                       ) : (
                         <p className="italic text-muted-foreground">
-                          {t.pages.noMessage}
+                          {t.incoming.noMessage}
                         </p>
                       )}
                     </div>
@@ -578,25 +705,38 @@ export function IncomingApplicationsView() {
         </div>
       )}
 
-      {pendingDecision && (
-        <DecisionDialog
-          decision={pendingDecision.decision}
-          applicantName={
-            applicantSummaries[pendingDecision.application.applicantId]
-              ?.displayName || t.incoming.profileUnavailable
-          }
-          listingTitle={pendingDecision.application.listingTitle}
-          submitting={deciding}
-          error={decisionError}
-          onCancel={() => {
-            if (!deciding) {
-              setPendingDecision(null);
-              setDecisionError("");
-            }
-          }}
-          onConfirm={handleConfirmDecision}
-        />
-      )}
+      {pendingDecision && (() => {
+        const summary =
+          applicantSummaries[pendingDecision.application.applicantId];
+        const applicantMetaParts: string[] = [];
+        if (summary?.department) {
+          applicantMetaParts.push(departmentLabel(summary.department, locale));
+        }
+        if (summary?.classYear) {
+          applicantMetaParts.push(
+            interpolate(profileMessages.view.classYear, {
+              n: summary.classYear,
+            }),
+          );
+        }
+        return (
+          <DecisionDialog
+            decision={pendingDecision.decision}
+            applicantName={summary?.displayName || t.incoming.profileUnavailable}
+            applicantMeta={applicantMetaParts.join(", ")}
+            listingTitle={pendingDecision.application.listingTitle}
+            submitting={deciding}
+            error={decisionError}
+            onCancel={() => {
+              if (!deciding) {
+                setPendingDecision(null);
+                setDecisionError("");
+              }
+            }}
+            onConfirm={handleConfirmDecision}
+          />
+        );
+      })()}
     </div>
   );
 }
