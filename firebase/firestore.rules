@@ -77,6 +77,73 @@ service cloud.firestore {
         && (!('updatedAt' in changed) || data.updatedAt == request.time);
     }
 
+    function canEditListing() {
+      return isOwner(resource.data.ownerId) && validListing(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'ownerId', 'createdAt', 'applicantCount'
+        ]);
+    }
+
+    function incrementsApplicationCount(listingId) {
+      let applicationId = listingId + '_' + request.auth.uid;
+      let application = /databases/$(database)/documents/applications/$(applicationId);
+      return !isOwner(resource.data.ownerId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicantCount', 'updatedAt'])
+        && request.resource.data.applicantCount is int
+        && request.resource.data.applicantCount == resource.data.applicantCount + 1
+        && !exists(application) && getAfter(application).data.status == 'pending';
+    }
+
+    function validNewApplication(applicationId, data) {
+      let message = data.get('message', '');
+      return data.keys().hasOnly([
+          'listingId', 'applicantId', 'listingOwnerId', 'listingTitle', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.listingId is string && data.listingId.matches('^[^/]+$')
+        && isOwner(data.applicantId) && applicationId == data.listingId + '_' + request.auth.uid
+        && data.status == 'pending' && message is string && message.size() <= 500
+        && data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function matchesListingAndCounter(data) {
+      let path = /databases/$(database)/documents/listings/$(data.listingId);
+      let listing = get(path).data;
+      let deadline = listing.get('deadline', null);
+      return listing.status == 'open' && (deadline == null || deadline >= request.time)
+        && !isOwner(listing.ownerId)
+        && data.listingOwnerId == listing.ownerId && data.listingTitle == listing.title
+        && getAfter(path).data.applicantCount == listing.applicantCount + 1;
+    }
+
+    function canReadApplication() {
+      return resource.data.status == 'completed'
+        || isOwner(resource.data.applicantId) || isOwner(resource.data.listingOwnerId);
+    }
+
+    function validCompletion(completion) {
+      return completion is map && completion.keys().hasOnly(['approvedAt', 'roleTitle', 'note'])
+        && completion.approvedAt == request.time && completion.roleTitle is string && completion.note is string;
+    }
+
+    function canUpdateApplication() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      let applicant = isOwner(before.applicantId);
+      let listingOwner = isOwner(before.listingOwnerId);
+      return after.updatedAt == request.time && (
+        (before.status == 'pending' && changed.hasOnly(['status', 'updatedAt']) && (
+          (applicant && after.status == 'withdrawn')
+          || (listingOwner && after.status in ['accepted', 'rejected'])
+        )) || (
+          before.status == 'accepted' && listingOwner && after.status == 'completed'
+          && changed.hasOnly(['status', 'updatedAt', 'message', 'completion'])
+          && !('message' in after) && validCompletion(after.completion)
+        )
+      );
+    }
+
     match /users/{uid} {
       allow read: if isSchoolAccount();
       allow create: if isSchoolAccount() && isOwner(uid)
@@ -95,13 +162,17 @@ service cloud.firestore {
         // Tarihleri sunucu belirler; istemci ileri tarih verip ilanı listenin tepesinde tutamaz.
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow update: if isSchoolAccount() && isOwner(resource.data.ownerId)
-        && validListing(request.resource.data)
+      allow update: if isSchoolAccount()
         && request.resource.data.updatedAt == request.time
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'ownerId', 'createdAt', 'applicantCount'
-        ]);
+        && (canEditListing() || incrementsApplicationCount(listingId));
       allow delete: if isSchoolAccount() && (isOwner(resource.data.ownerId) || isAdmin());
+    }
+
+    match /applications/{applicationId} {
+      allow read: if isSchoolAccount() && canReadApplication();
+      allow create: if isSchoolAccount() && validNewApplication(applicationId, request.resource.data)
+        && matchesListingAndCounter(request.resource.data);
+      allow update: if isSchoolAccount() && canUpdateApplication();
     }
 
     match /{document=**} {
