@@ -8,10 +8,11 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useAuthUser } from "@/features/auth/use-auth-user";
 import { StatePanel } from "@/features/listings/state-panel";
+import { useProfile } from "@/features/profile/use-profile";
 import { interpolate } from "@/i18n/interpolate";
 import { useLocale, useMessages } from "@/i18n/provider";
 import {
@@ -25,6 +26,7 @@ import {
 } from "./api";
 import {
   ApplicationsHeader,
+  ApplicationsLoadingSkeleton,
   applicationStatusBadgeClass,
   formatApplicationDate,
 } from "./applications-header";
@@ -40,11 +42,20 @@ type ListState =
       hasMore: boolean;
     };
 
-// Başvurularım sayfası (D-07, D-07b, M-07, M-07b).
+// Başvurularım sayfası (D-07, D-07b, D-09, M-07, M-07b).
 export function MyApplicationsView() {
   const t = useMessages().applications;
   const locale = useLocale();
-  const { user, loading: authLoading } = useAuthUser();
+  const router = useRouter();
+  const { state: profileState, retry: retryProfile } = useProfile();
+
+  const user = profileState.status === "ready" ? profileState.user : null;
+  const needsOnboarding =
+    profileState.status === "ready" && profileState.profile?.onboarded !== true;
+
+  useEffect(() => {
+    if (needsOnboarding) router.replace("/onboarding");
+  }, [router, needsOnboarding]);
 
   const [result, setResult] = useState<{
     key: string;
@@ -57,10 +68,11 @@ export function MyApplicationsView() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState("");
 
-  const requestKey = user ? `${user.uid}:${reloadKey}` : "";
+  const requestKey =
+    user && !needsOnboarding ? `${user.uid}:${reloadKey}` : "";
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || needsOnboarding) return;
     let active = true;
     getMyApplications(user.uid, null)
       .then((page) => {
@@ -100,7 +112,7 @@ export function MyApplicationsView() {
     return () => {
       active = false;
     };
-  }, [user, requestKey]);
+  }, [user, needsOnboarding, requestKey]);
 
   async function loadMore() {
     if (
@@ -149,18 +161,16 @@ export function MyApplicationsView() {
     }
   }
 
-  if (authLoading) {
+  if (profileState.status === "loading" || needsOnboarding) {
     return (
       <div className="space-y-6">
         <ApplicationsHeader activeTab="mine" />
-        <p className="py-14 text-center text-sm text-muted-foreground">
-          {t.pages.loading}
-        </p>
+        <ApplicationsLoadingSkeleton />
       </div>
     );
   }
 
-  if (!user) {
+  if (profileState.status === "signed-out") {
     return (
       <div className="space-y-6">
         <ApplicationsHeader activeTab="mine" />
@@ -177,6 +187,31 @@ export function MyApplicationsView() {
     );
   }
 
+  if (profileState.status === "error") {
+    return (
+      <div className="space-y-6">
+        <ApplicationsHeader activeTab="mine" />
+        <StatePanel
+          icon={TriangleAlert}
+          title={
+            profileState.quota ? t.pages.quotaTitle : t.pages.failedTitle
+          }
+          description={
+            profileState.quota
+              ? t.pages.quotaDescription
+              : t.pages.failedDescription
+          }
+        >
+          {!profileState.quota && (
+            <Button variant="outline" onClick={retryProfile}>
+              {t.pages.retry}
+            </Button>
+          )}
+        </StatePanel>
+      </div>
+    );
+  }
+
   const state: ListState =
     result?.key === requestKey ? result.state : { status: "loading" };
 
@@ -184,11 +219,7 @@ export function MyApplicationsView() {
     <div className="space-y-6">
       <ApplicationsHeader activeTab="mine" />
 
-      {state.status === "loading" && (
-        <p className="py-14 text-center text-sm text-muted-foreground">
-          {t.pages.loading}
-        </p>
-      )}
+      {state.status === "loading" && <ApplicationsLoadingSkeleton />}
 
       {state.status === "error" && (
         <StatePanel
@@ -292,7 +323,7 @@ export function MyApplicationsView() {
                           </p>
                         ) : (
                           <p className="text-sm italic text-muted-foreground">
-                            {t.pages.noMessage}
+                            {t.my.noMessage}
                           </p>
                         ))}
                     </div>
