@@ -3,7 +3,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   addDoc, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
-  serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where,
+  increment, serverTimestamp, setDoc, startAfter, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import config from './firebase.json' with { type: 'json' };
 
@@ -292,8 +292,181 @@ test('ilanı sahibi ve yönetici silebilir, diğer öğrenciler silemez', async 
   await assertSucceeds(deleteDoc(doc(schoolAccount('fixture-admin'), 'listings', 'admin-delete')));
 });
 
+const applicationListingId = 'fixture-application-listing';
+const applicationId = `${applicationListingId}_${otherId}`;
+const completion = { approvedAt: serverTimestamp(), roleTitle: 'Geliştirici', note: 'Örnek katkı' };
+
+function applicationData(applicantId, changes = {}) {
+  return {
+    listingId: applicationListingId, applicantId, listingOwnerId: ownerId,
+    listingTitle: 'Örnek İlan', message: 'Özel başvuru mesajı', status: 'pending',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...changes,
+  };
+}
+
+function submitApplication(db, applicantId, { id = `${applicationListingId}_${applicantId}`,
+  changes = {}, counter = { applicantCount: increment(1), updatedAt: serverTimestamp() } } = {}) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'applications', id), applicationData(applicantId, changes));
+  batch.update(doc(db, 'listings', applicationListingId), counter);
+  return batch.commit();
+}
+
+test('açık ilana başvuru ile sayaç tek batch içinde güncellenir', async () => {
+  await seedListing(applicationListingId);
+  const db = schoolAccount(otherId);
+  const application = doc(db, 'applications', applicationId);
+  const listing = doc(db, 'listings', applicationListingId);
+  await assertFails(setDoc(application, applicationData(otherId)));
+  await assertFails(updateDoc(listing, { applicantCount: increment(1) }));
+  await assertSucceeds(submitApplication(db, otherId));
+  assert.equal((await getDoc(application)).get('status'), 'pending');
+  assert.equal((await getDoc(listing)).get('applicantCount'), 1);
+  await assertFails(submitApplication(db, otherId));
+  await assertFails(updateDoc(listing, { applicantCount: increment(1) }));
+  assert.equal((await getDoc(listing)).get('applicantCount'), 1);
+});
+
+test('başvuru sayacı başka ilan alanlarıyla veya yanlış miktarda değiştirilemez', async () => {
+  await seedListing(applicationListingId);
+  const db = schoolAccount(otherId);
+  for (const counter of [{ applicantCount: increment(2) },
+    { applicantCount: increment(1), title: 'Yeni başlık' }, { updatedAt: serverTimestamp() }]) {
+    await assertFails(submitApplication(db, otherId, { counter }));
+  }
+  assert.equal((await getDoc(doc(db, 'listings', applicationListingId))).get('applicantCount'), 0);
+});
+
+test('başvuru sayacı yalnız sunucu zamanıyla güncellenir', async () => {
+  await seedListing(applicationListingId);
+  const db = schoolAccount(otherId);
+  const listing = doc(db, 'listings', applicationListingId);
+  for (const counter of [
+    { applicantCount: increment(1) },
+    { applicantCount: increment(1), updatedAt: Timestamp.fromMillis(1) },
+    { applicantCount: increment(1), updatedAt: Timestamp.fromDate(new Date('2100-01-01T00:00:00Z')) },
+  ]) {
+    await assertFails(submitApplication(db, otherId, { counter }));
+  }
+  assert.equal((await getDoc(listing)).get('applicantCount'), 0);
+  await assertSucceeds(submitApplication(db, otherId));
+  const updated = await getDoc(listing);
+  assert.equal(updated.get('applicantCount'), 1);
+  assert(updated.get('updatedAt').toMillis() > 1);
+});
+
+test('başvuran kendi ilanına başvuramaz ve sahte başvuru alanları yazamaz', async () => {
+  await seedListing(applicationListingId);
+  const db = schoolAccount(otherId);
+  await assertFails(submitApplication(schoolAccount(), ownerId));
+  await assertFails(submitApplication(db, otherId, { id: 'wrong-id' }));
+  for (const changes of [{ listingId: 'another-listing' }, { applicantId: ownerId },
+    { listingOwnerId: otherId }, { listingTitle: 'Uydurma Başlık' },
+    { status: 'accepted' }, { completion: {} }, { message: null }]) {
+    await assertFails(submitApplication(db, otherId, { changes }));
+  }
+});
+
+test('kapalı, taslak ve süresi geçmiş ilanlara başvurulamaz', async () => {
+  for (const overrides of [{ status: 'closed' }, { status: 'draft' }, { deadline: Timestamp.fromMillis(1) }]) {
+    await seedListing(applicationListingId, overrides);
+    await assertFails(submitApplication(schoolAccount(otherId), otherId));
+  }
+});
+
+test('okul dışı ve doğrulanmamış hesaplar başvuruları okuyamaz veya yazamaz', async () => {
+  await seedListing(applicationListingId);
+  await assertSucceeds(submitApplication(schoolAccount(otherId), otherId));
+  const invalidAccounts = [invalidSchoolAccounts[0][1], { email: ownerEmail, email_verified: false }];
+  const invalidApplicantDbs = invalidAccounts.map((claims) => environment.authenticatedContext(otherId, claims).firestore());
+  for (const db of invalidApplicantDbs) {
+    await assertFails(updateDoc(doc(db, 'applications', applicationId), { status: 'withdrawn' }));
+  }
+  for (const claims of invalidAccounts) {
+    await assertFails(submitApplication(environment.authenticatedContext('new-student', claims).firestore(), 'new-student'));
+  }
+  const ownerContext = schoolAccount();
+  await assertSucceeds(updateDoc(doc(ownerContext, 'applications', applicationId), { status: 'accepted' }));
+  await assertSucceeds(updateDoc(doc(ownerContext, 'applications', applicationId), {
+    status: 'completed', completion, message: deleteField(),
+  }));
+  for (const db of invalidApplicantDbs) {
+    await assertFails(getDoc(doc(db, 'applications', applicationId)));
+  }
+});
+
+test('başvuruyu katılımcıları, tamamlanmış katkıyı okul hesabı okuyabilir', async () => {
+  await seedListing(applicationListingId);
+  const applicant = schoolAccount(otherId);
+  const owner = schoolAccount();
+  const observer = schoolAccount('fixture-observer');
+  await assertSucceeds(submitApplication(applicant, otherId));
+  const ownerApplication = doc(owner, 'applications', applicationId);
+  const observerApplication = doc(observer, 'applications', applicationId);
+  await assertSucceeds(getDoc(doc(applicant, 'applications', applicationId)));
+  await assertSucceeds(getDoc(ownerApplication));
+  await assertFails(getDoc(observerApplication));
+  const myApplications = query(collection(applicant, 'applications'),
+    where('applicantId', '==', otherId), orderBy('createdAt', 'desc'), limit(10));
+  assert.equal((await assertSucceeds(getDocs(myApplications))).size, 1);
+  const incoming = query(collection(owner, 'applications'), where('listingOwnerId', '==', ownerId),
+    where('listingId', '==', applicationListingId), orderBy('createdAt', 'desc'), limit(10));
+  assert.equal((await assertSucceeds(getDocs(incoming))).size, 1);
+  const observerApplications = collection(observer, 'applications');
+  await assertFails(getDocs(query(observerApplications, where('applicantId', '==', otherId))));
+  await assertSucceeds(updateDoc(ownerApplication, { status: 'accepted' }));
+  await assertSucceeds(updateDoc(ownerApplication, { status: 'completed', completion, message: deleteField() }));
+  const contributions = query(observerApplications, where('applicantId', '==', otherId),
+    where('status', '==', 'completed'), orderBy('createdAt', 'desc'), limit(10));
+  assert.equal((await assertSucceeds(getDocs(contributions))).size, 1);
+  const result = await assertSucceeds(getDoc(observerApplication));
+  assert.equal(result.get('message'), undefined);
+  assert.equal(result.get('completion.roleTitle'), 'Geliştirici');
+});
+
+test('yalnız ilan sahibi kabul veya ret verebilir, başvuran yalnız bekleyen başvuruyu çekebilir', async () => {
+  await seedListing(applicationListingId);
+  const applicant = schoolAccount(otherId);
+  const owner = schoolAccount();
+  await assertSucceeds(submitApplication(applicant, otherId));
+  const applicantDoc = doc(applicant, 'applications', applicationId);
+  const ownerDoc = doc(owner, 'applications', applicationId);
+  for (const status of ['accepted', 'rejected']) {
+    await assertFails(updateDoc(applicantDoc, { status }));
+  }
+  await assertFails(updateDoc(ownerDoc, { status: 'withdrawn' }));
+  await assertFails(updateDoc(ownerDoc, { status: 'completed', completion, message: deleteField() }));
+  await assertFails(updateDoc(ownerDoc, { status: 'accepted', message: 'Başka mesaj' }));
+  for (const changes of [{ listingId: 'new-id' }, { applicantId: ownerId },
+    { listingOwnerId: otherId }, { listingTitle: 'Farklı başlık' }]) {
+    await assertFails(updateDoc(ownerDoc, { status: 'accepted', ...changes }));
+  }
+  await assertSucceeds(updateDoc(applicantDoc, { status: 'withdrawn' }));
+  await assertFails(updateDoc(ownerDoc, { status: 'accepted' }));
+  const secondApplicant = 'another-student';
+  await assertSucceeds(submitApplication(schoolAccount(secondApplicant), secondApplicant));
+  await assertSucceeds(updateDoc(doc(owner, 'applications', `${applicationListingId}_${secondApplicant}`), { status: 'rejected' }));
+});
+
+test('tamamlanmış başvuru yalnız ilan sahibi tarafından ve özel mesaj silinerek oluşturulur', async () => {
+  await seedListing(applicationListingId);
+  await assertSucceeds(submitApplication(schoolAccount(otherId), otherId));
+  const ownerDoc = doc(schoolAccount(), 'applications', applicationId);
+  const applicantDoc = doc(schoolAccount(otherId), 'applications', applicationId);
+  await assertSucceeds(updateDoc(ownerDoc, { status: 'accepted' }));
+  const finish = { status: 'completed', completion, message: deleteField() };
+  await assertFails(updateDoc(applicantDoc, finish));
+  await assertFails(updateDoc(ownerDoc, { status: 'completed', completion }));
+  await assertFails(updateDoc(ownerDoc, { ...finish, completion: { ...completion, extra: true } }));
+  await assertFails(updateDoc(ownerDoc, { ...finish, completion: { note: 'Eksik onay' } }));
+  await assertFails(updateDoc(ownerDoc, { ...finish, applicantId: ownerId }));
+  await assertSucceeds(updateDoc(ownerDoc, finish));
+  await assertFails(updateDoc(ownerDoc, { status: 'rejected' }));
+  await assertFails(updateDoc(ownerDoc, { 'completion.note': 'Sonradan düzenleme' }));
+  await assertFails(deleteDoc(ownerDoc));
+});
+
 const blockedPaths = [
-  'applications/fixture-application',
   'notes/fixture-note',
   `notes/fixture-note/likes/${ownerId}`,
   `notes/fixture-note/reports/${ownerId}`,
