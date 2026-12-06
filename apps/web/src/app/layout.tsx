@@ -31,6 +31,7 @@ export default async function RootLayout({
 
   const navLinks = [
     { href: "/listings", label: t.nav.listings },
+    { href: "/applications", label: t.nav.applications },
     { href: "/notes", label: t.nav.notes },
     { href: "/profile", label: t.nav.profile },
   ];
@@ -40,11 +41,11 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <I18nProvider locale={locale}>
           <header className="border-b">
-            <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+            <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
               <Link href="/" className="font-semibold" translate="no">
                 Civienta
               </Link>
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2.5 text-sm text-muted-foreground sm:gap-4">
                 {navLinks.map(({ href, label }) => (
                   <Link
                     key={href}

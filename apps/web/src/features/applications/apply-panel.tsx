@@ -68,7 +68,15 @@ export function ApplyPanel({
 
   if (isOwner) {
     return (
-      <div className="border-t pt-3">
+      <div className="space-y-2 border-t pt-3">
+        <Link
+          href={`/applications/incoming?listing=${encodeURIComponent(listing.id)}`}
+          className={`${buttonVariants()} w-full`}
+        >
+          {interpolate(t.panel.viewApplications, {
+            count: listing.applicantCount,
+          })}
+        </Link>
         <p className="text-xs text-muted-foreground">{t.panel.ownerNote}</p>
       </div>
     );

@@ -4,6 +4,7 @@
   },
   "nav": {
     "listings": "Listings",
+    "applications": "Applications",
     "notes": "Notes",
     "profile": "Profile"
   },
@@ -282,6 +283,7 @@
       "closedButton": "Applications closed",
       "closedHint": "The deadline has passed or the listing owner closed this listing.",
       "ownerNote": "This is your listing. You cannot apply to your own listing.",
+      "viewApplications": "View applications ({count})",
       "quotaError": "Today's limit has been reached. Try again after about 11:00 (Istanbul time).",
       "loadError": "Could not load application status. Check your connection and try again.",
       "retry": "Try again"
@@ -312,6 +314,81 @@
         "quota": "Today's limit has been reached. Try again after about 11:00 (Istanbul time).",
         "denied": "Could not submit your application. The listing may be closed, expired, or you may have already applied.",
         "failed": "Could not submit your application. Check your connection and try again."
+      }
+    },
+    "pages": {
+      "myTitle": "My applications",
+      "mySubtitle": "Track the listings you applied to and their current status.",
+      "incomingTitle": "Incoming applications",
+      "incomingSubtitle": "Review applications to your listings; accept or reject pending ones.",
+      "tabsLabel": "Application tabs",
+      "tabMine": "My applications",
+      "tabIncoming": "Incoming applications",
+      "loading": "Loading applications…",
+      "loadingShort": "Loading…",
+      "signInTitle": "Sign in to view applications",
+      "signInDescription": "Sign in with your school account to see your applications and review incoming ones.",
+      "signIn": "Sign in",
+      "quotaTitle": "Today's limit has been reached",
+      "quotaDescription": "Civienta has reached the daily read limit of the free plan. Applications can be loaded again at about 11:00 (Istanbul time).",
+      "deniedTitle": "Cannot access this page",
+      "deniedDescription": "You must be signed in with a verified school account to view applications.",
+      "failedTitle": "Could not load applications",
+      "failedDescription": "Something went wrong. Check your connection and try again.",
+      "retry": "Try again",
+      "noMessage": "No message added.",
+      "loadMore": "Show more",
+      "loadMoreHint": "{n} applications are loaded each time; no infinite scroll.",
+      "moreQuota": "Today's limit has been reached, so no more applications could be loaded.",
+      "moreFailed": "Could not load more applications. Check your connection and try again."
+    },
+    "my": {
+      "emptyTitle": "No applications yet",
+      "emptyDescription": "Browse open listings on campus and apply to projects that match your skills.",
+      "browseListings": "Browse listings",
+      "appliedAt": "Applied: {date}",
+      "updatedAt": "Last updated: {date}",
+      "yourMessage": "Your message: \"{message}\"",
+      "viewListing": "View listing",
+      "ownerProfile": "Owner's profile",
+      "acceptedWithLinks": "Your application was accepted. You can use the contact links on the listing owner's profile for next steps.",
+      "acceptedNoLinks": "Your application was accepted. The listing owner has not added contact links to their profile yet; check back later.",
+      "rejectedNote": "This application was not accepted. You can browse other listings."
+    },
+    "incoming": {
+      "filterLabel": "Listing",
+      "allListings": "All listings",
+      "selectedListingFallback": "Selected listing",
+      "emptyTitle": "No incoming applications yet",
+      "emptyDescription": "When students apply to your listings, their applications appear here.",
+      "emptyFilteredTitle": "No applications to show for this listing",
+      "emptyFilteredDescription": "No one has applied to this listing yet, or it does not belong to you.",
+      "showAllListings": "Show all listings",
+      "profileUnavailable": "Profile unavailable",
+      "listingPrefix": "Listing: {title}",
+      "acceptedAt": "Accepted: {date}",
+      "rejectedAt": "Rejected: {date}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "viewProfile": "View profile"
+    },
+    "decision": {
+      "close": "Close dialog",
+      "acceptTitle": "Accept application",
+      "rejectTitle": "Reject application",
+      "acceptDescription": "You are about to accept {name}'s application to \"{listing}\".",
+      "rejectDescription": "You are about to reject {name}'s application to \"{listing}\".",
+      "irreversibleNotice": "This action cannot be undone. No notification is sent to the applicant in this version.",
+      "cancel": "Cancel",
+      "confirmAccept": "Accept",
+      "confirmReject": "Reject",
+      "saving": "Saving…",
+      "acceptedFeedback": "Application accepted.",
+      "rejectedFeedback": "Application rejected.",
+      "errors": {
+        "quota": "Today's limit has been reached. Try again after about 11:00 (Istanbul time).",
+        "stale": "Could not update the application. Its status may have already changed; the row was refreshed.",
+        "failed": "Could not update the application. Check your connection and try again."
       }
     }
   }
