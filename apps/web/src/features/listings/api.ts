@@ -145,6 +145,12 @@ export async function createListing(
   return reference.id;
 }
 
+// Başvuru sonrası `applicantCount` güncel görünsün diye ilgili ilan önbelleğini temizler.
+export function invalidateListingCache(id: string): void {
+  listingCache.delete(id);
+  pageCache.clear();
+}
+
 // Spark'ta günlük kota dolunca Firestore "resource-exhausted" döner.
 export function isQuotaError(error: unknown): boolean {
   return (

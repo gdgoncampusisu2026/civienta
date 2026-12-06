@@ -424,6 +424,37 @@ test('başvuruyu katılımcıları, tamamlanmış katkıyı okul hesabı okuyabi
   assert.equal(result.get('completion.roleTitle'), 'Geliştirici');
 });
 
+test('okul hesabı kendi var olmayan başvurusunu okuyabilir, okul dışı hesap okuyamaz ve başkasının başvurusu gizlidir', async () => {
+  await seedListing(applicationListingId);
+  const missingDoc = doc(schoolAccount(otherId), 'applications', applicationId);
+  assert.equal((await assertSucceeds(getDoc(missingDoc))).exists(), false);
+
+  for (const db of [
+    environment.unauthenticatedContext().firestore(),
+    environment.authenticatedContext(otherId, invalidSchoolAccounts[0][1]).firestore(),
+    environment.authenticatedContext(otherId, { email: ownerEmail, email_verified: false }).firestore(),
+  ]) {
+    await assertFails(getDoc(doc(db, 'applications', applicationId)));
+  }
+
+  await assertSucceeds(submitApplication(schoolAccount(otherId), otherId));
+  await assertFails(getDoc(doc(schoolAccount('fixture-observer'), 'applications', applicationId)));
+});
+
+test('var olmayan başvuru okuması yalnız kendi başvuru kimliğine izin verir, başka uid veya sonek çakışması reddedilir', async () => {
+  await seedListing(applicationListingId);
+  const observer = schoolAccount('fixture-observer');
+  // Başka uid'li var olmayan kimlik okunamaz (yan kanal koruması).
+  await assertFails(getDoc(doc(observer, 'applications', `${applicationListingId}_${otherId}`)));
+  // Sonek çakışması: 'user-02', 'x_prefix-user-02' veya 'x_user-02-extra' kimliklerini okuyamaz.
+  const suffixUser = schoolAccount('user-02');
+  await assertFails(getDoc(doc(suffixUser, 'applications', `${applicationListingId}_prefix-user-02`)));
+  await assertFails(getDoc(doc(suffixUser, 'applications', `${applicationListingId}_user-02-extra`)));
+  await assertFails(getDoc(doc(suffixUser, 'applications', '_user-02')));
+  // Kendi geçerli kimliği okunabilir ve belge olmadığı için false döner.
+  assert.equal((await assertSucceeds(getDoc(doc(suffixUser, 'applications', `${applicationListingId}_user-02`)))).exists(), false);
+});
+
 test('yalnız ilan sahibi kabul veya ret verebilir, başvuran yalnız bekleyen başvuruyu çekebilir', async () => {
   await seedListing(applicationListingId);
   const applicant = schoolAccount(otherId);

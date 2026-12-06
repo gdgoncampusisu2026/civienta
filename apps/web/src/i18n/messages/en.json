@@ -114,6 +114,9 @@
     },
     "detail": {
       "loading": "Loading listing…",
+      "signInTitle": "Sign in to view this listing",
+      "signInDescription": "Sign in with your school account to view listing details and apply.",
+      "signIn": "Sign in",
       "notFoundTitle": "Listing not found",
       "notFoundDescription": "This listing may have been removed, or the link may be wrong.",
       "quotaTitle": "Today's limit has been reached",
@@ -253,6 +256,62 @@
         "github": "https://github.com/username",
         "linkedin": "https://linkedin.com/in/username",
         "portfolio": "https://"
+      }
+    }
+  },
+  "applications": {
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "completed": "Completed"
+    },
+    "panel": {
+      "loading": "Loading application status…",
+      "signInHint": "Sign in with your school account to apply.",
+      "signIn": "Sign in",
+      "completeProfileHint": "Complete your profile before applying.",
+      "applyButton": "Apply",
+      "onceNote": "You can only apply once per listing.",
+      "skillMatchTitle": "Your skill match",
+      "required": "Required",
+      "niceToHave": "Nice to have",
+      "appliedBadge": "Applied · {status}",
+      "appliedHint": "When the listing owner reviews your application, the status updates here.",
+      "closedButton": "Applications closed",
+      "closedHint": "The deadline has passed or the listing owner closed this listing.",
+      "ownerNote": "This is your listing. You cannot apply to your own listing.",
+      "quotaError": "Today's limit has been reached. Try again after about 11:00 (Istanbul time).",
+      "loadError": "Could not load application status. Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "modal": {
+      "title": "Apply",
+      "close": "Close dialog",
+      "skillMatchTitle": "Skill match",
+      "skillMatchSummary": "You have {matched}/{total} of the required skills on your profile.",
+      "required": "Required",
+      "niceToHave": "Nice to have",
+      "legendMatched": "On your profile",
+      "legendMissing": "Not on your profile",
+      "missingHint": "Missing skills do not block your application; the listing owner sees the match.",
+      "editProfileSkills": "Edit profile skills",
+      "messageLabel": "Short message (optional)",
+      "messagePlaceholder": "Explain in a few sentences why you are a good fit for this listing…",
+      "messageCounter": "{count} / {max} characters",
+      "onceNote": "You can only apply once per listing.",
+      "cancel": "Cancel",
+      "submit": "Submit application",
+      "submitting": "Submitting…",
+      "discardTitle": "Your message will be discarded. Do you want to close this dialog?",
+      "keepEditing": "Keep editing",
+      "discardAndClose": "Close",
+      "errors": {
+        "tooLong": "The message can be at most {max} characters.",
+        "quota": "Today's limit has been reached. Try again after about 11:00 (Istanbul time).",
+        "denied": "Could not submit your application. The listing may be closed, expired, or you may have already applied.",
+        "failed": "Could not submit your application. Check your connection and try again."
       }
     }
   }

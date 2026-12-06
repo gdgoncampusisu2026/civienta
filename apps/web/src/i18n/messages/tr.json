@@ -114,6 +114,9 @@
     },
     "detail": {
       "loading": "İlan yükleniyor…",
+      "signInTitle": "İlanı görmek için giriş yap",
+      "signInDescription": "İlan detaylarını görmek ve başvurmak için okul hesabınla giriş yapmalısın.",
+      "signIn": "Giriş yap",
       "notFoundTitle": "İlan bulunamadı",
       "notFoundDescription": "Bu ilan kaldırılmış ya da bağlantı hatalı olabilir.",
       "quotaTitle": "Bugünlük limit doldu",
@@ -253,6 +256,62 @@
         "github": "https://github.com/kullanici",
         "linkedin": "https://linkedin.com/in/kullanici",
         "portfolio": "https://"
+      }
+    }
+  },
+  "applications": {
+    "status": {
+      "pending": "Beklemede",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi",
+      "withdrawn": "Geri çekildi",
+      "completed": "Tamamlandı"
+    },
+    "panel": {
+      "loading": "Başvuru durumu yükleniyor…",
+      "signInHint": "Başvurmak için okul hesabınla giriş yapmalısın.",
+      "signIn": "Giriş yap",
+      "completeProfileHint": "Başvurmak için önce profilini tamamlamalısın.",
+      "applyButton": "Başvur",
+      "onceNote": "Her ilana yalnızca bir kez başvurabilirsin.",
+      "skillMatchTitle": "Beceri eşleşmen",
+      "required": "Gerekli",
+      "niceToHave": "Tercihen",
+      "appliedBadge": "Başvurdun · {status}",
+      "appliedHint": "İlan sahibi başvurunu incelediğinde durum burada güncellenir.",
+      "closedButton": "Başvurular kapandı",
+      "closedHint": "Son başvuru tarihi geçti ya da ilan sahibi ilanı kapattı.",
+      "ownerNote": "Bu ilan senin. Kendi ilanına başvuramazsın.",
+      "quotaError": "Bugünlük limit doldu. Yaklaşık 11:00'den (İstanbul saati) sonra tekrar dene.",
+      "loadError": "Başvuru durumu yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+      "retry": "Tekrar dene"
+    },
+    "modal": {
+      "title": "Başvur",
+      "close": "Pencereyi kapat",
+      "skillMatchTitle": "Beceri eşleşmesi",
+      "skillMatchSummary": "Gerekli becerilerden {matched}/{total} tanesi profilinde var.",
+      "required": "Gerekli",
+      "niceToHave": "Tercihen",
+      "legendMatched": "Profilinde var",
+      "legendMissing": "Profilinde yok",
+      "missingHint": "Eksik beceriler başvurunu engellemez; ilan sahibi eşleşmeyi görür.",
+      "editProfileSkills": "Profil becerilerini düzenle",
+      "messageLabel": "Kısa mesaj (isteğe bağlı)",
+      "messagePlaceholder": "Bu ilana neden uygun olduğunu birkaç cümleyle anlat…",
+      "messageCounter": "{count} / {max} karakter",
+      "onceNote": "Her ilana yalnızca bir kez başvurabilirsin.",
+      "cancel": "Vazgeç",
+      "submit": "Başvuruyu gönder",
+      "submitting": "Gönderiliyor…",
+      "discardTitle": "Yazdığın mesaj silinecek. Pencereyi kapatmak istiyor musun?",
+      "keepEditing": "Yazmaya devam et",
+      "discardAndClose": "Kapat",
+      "errors": {
+        "tooLong": "Mesaj en fazla {max} karakter olabilir.",
+        "quota": "Bugünlük limit doldu. Yaklaşık 11:00'den (İstanbul saati) sonra tekrar dene.",
+        "denied": "Başvuru gönderilemedi. İlan kapanmış, süresi dolmuş ya da bu ilana daha önce başvurmuş olabilirsin.",
+        "failed": "Başvuru gönderilemedi. Bağlantını kontrol edip tekrar dene."
       }
     }
   }
