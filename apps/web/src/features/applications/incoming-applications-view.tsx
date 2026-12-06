@@ -705,25 +705,38 @@ export function IncomingApplicationsView() {
         </div>
       )}
 
-      {pendingDecision && (
-        <DecisionDialog
-          decision={pendingDecision.decision}
-          applicantName={
-            applicantSummaries[pendingDecision.application.applicantId]
-              ?.displayName || t.incoming.profileUnavailable
-          }
-          listingTitle={pendingDecision.application.listingTitle}
-          submitting={deciding}
-          error={decisionError}
-          onCancel={() => {
-            if (!deciding) {
-              setPendingDecision(null);
-              setDecisionError("");
-            }
-          }}
-          onConfirm={handleConfirmDecision}
-        />
-      )}
+      {pendingDecision && (() => {
+        const summary =
+          applicantSummaries[pendingDecision.application.applicantId];
+        const applicantMetaParts: string[] = [];
+        if (summary?.department) {
+          applicantMetaParts.push(departmentLabel(summary.department, locale));
+        }
+        if (summary?.classYear) {
+          applicantMetaParts.push(
+            interpolate(profileMessages.view.classYear, {
+              n: summary.classYear,
+            }),
+          );
+        }
+        return (
+          <DecisionDialog
+            decision={pendingDecision.decision}
+            applicantName={summary?.displayName || t.incoming.profileUnavailable}
+            applicantMeta={applicantMetaParts.join(", ")}
+            listingTitle={pendingDecision.application.listingTitle}
+            submitting={deciding}
+            error={decisionError}
+            onCancel={() => {
+              if (!deciding) {
+                setPendingDecision(null);
+                setDecisionError("");
+              }
+            }}
+            onConfirm={handleConfirmDecision}
+          />
+        );
+      })()}
     </div>
   );
 }
