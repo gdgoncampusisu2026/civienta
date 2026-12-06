@@ -95,14 +95,15 @@ service cloud.firestore {
     }
 
     function validNewApplication(applicationId, data) {
+      let message = data.get('message', '');
       return data.keys().hasOnly([
           'listingId', 'applicantId', 'listingOwnerId', 'listingTitle', 'message',
           'status', 'createdAt', 'updatedAt'
         ])
         && data.listingId is string && data.listingId.matches('^[^/]+$')
         && isOwner(data.applicantId) && applicationId == data.listingId + '_' + request.auth.uid
-        && data.status == 'pending' && data.get('message', '') is string
-        && data.createdAt is timestamp && data.updatedAt is timestamp;
+        && data.status == 'pending' && message is string && message.size() <= 500
+        && data.createdAt == request.time && data.updatedAt == request.time;
     }
 
     function matchesListingAndCounter(data) {
@@ -122,7 +123,7 @@ service cloud.firestore {
 
     function validCompletion(completion) {
       return completion is map && completion.keys().hasOnly(['approvedAt', 'roleTitle', 'note'])
-        && completion.approvedAt is timestamp && completion.roleTitle is string && completion.note is string;
+        && completion.approvedAt == request.time && completion.roleTitle is string && completion.note is string;
     }
 
     function canUpdateApplication() {
@@ -131,7 +132,7 @@ service cloud.firestore {
       let changed = after.diff(before).affectedKeys();
       let applicant = isOwner(before.applicantId);
       let listingOwner = isOwner(before.listingOwnerId);
-      return after.updatedAt is timestamp && (
+      return after.updatedAt == request.time && (
         (before.status == 'pending' && changed.hasOnly(['status', 'updatedAt']) && (
           (applicant && after.status == 'withdrawn')
           || (listingOwner && after.status in ['accepted', 'rejected'])

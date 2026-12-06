@@ -77,10 +77,10 @@ The id is `listingId` + `_` + applicant uid. This makes a second application to 
 | applicantId | string | |
 | listingOwnerId | string | copied from the listing (must match it), used by security rules |
 | listingTitle | string | copied from the listing (must match it), so "My applications" and profiles need no extra reads |
-| message | string? | short note from the applicant. Private: removed when the application becomes `completed`. |
+| message | string? | short note from the applicant, max 500 chars. Private: removed when the application becomes `completed`. |
 | status | string | `pending`, `accepted`, `rejected`, `withdrawn`, `completed` |
-| completion | map? | `approvedAt`, `roleTitle`, `note`. Set only by the owner when status becomes `completed`. Public, like the rest of a completed application. |
-| createdAt, updatedAt | timestamp | |
+| completion | map? | `approvedAt` (server time via `serverTimestamp()`), `roleTitle`, `note`. Set only by the owner when status becomes `completed`. Public, like the rest of a completed application. |
+| createdAt, updatedAt | timestamp | server time: write them with `serverTimestamp()`, the rules reject any other value |
 
 Allowed status changes:
 - Applicant: `pending` to `withdrawn`.
