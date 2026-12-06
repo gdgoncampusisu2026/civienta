@@ -121,6 +121,14 @@ service cloud.firestore {
         || isOwner(resource.data.applicantId) || isOwner(resource.data.listingOwnerId);
     }
 
+    // Var olmayan başvuru okuması yalnız çağıranın kendi `{listingId}_{uid}` kimliğine açılır;
+    // başkasının başvuru yapıp yapmadığı yan kanalla anlaşılamaz.
+    function isOwnApplicationId(applicationId) {
+      let suffix = '_' + request.auth.uid;
+      return applicationId.size() > suffix.size()
+        && applicationId[applicationId.size() - suffix.size() : applicationId.size()] == suffix;
+    }
+
     function validCompletion(completion) {
       return completion is map && completion.keys().hasOnly(['approvedAt', 'roleTitle', 'note'])
         && completion.approvedAt == request.time && completion.roleTitle is string && completion.note is string;
@@ -169,7 +177,9 @@ service cloud.firestore {
     }
 
     match /applications/{applicationId} {
-      allow read: if isSchoolAccount() && canReadApplication();
+      allow read: if isSchoolAccount()
+        && ((resource == null && isOwnApplicationId(applicationId))
+          || (resource != null && canReadApplication()));
       allow create: if isSchoolAccount() && validNewApplication(applicationId, request.resource.data)
         && matchesListingAndCounter(request.resource.data);
       allow update: if isSchoolAccount() && canUpdateApplication();

@@ -1,11 +1,13 @@
 "use client";
 
+import type { User } from "firebase/auth";
 import {
   ArrowLeft,
   Building2,
   CalendarDays,
   Clock,
   Hourglass,
+  LogIn,
   SearchX,
   TriangleAlert,
   Users,
@@ -13,6 +15,8 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ApplyPanel } from "@/features/applications/apply-panel";
+import { useAuthUser } from "@/features/auth/use-auth-user";
 import { interpolate } from "@/i18n/interpolate";
 import { useLocale, useMessages } from "@/i18n/provider";
 import { getListing, isExpired, isQuotaError } from "./api";
@@ -23,38 +27,71 @@ import type { Listing } from "./types";
 
 type DetailState =
   | { status: "loading" }
+  | { status: "signed-out" }
   | { status: "not-found" }
   | { status: "error"; quota: boolean }
-  | { status: "ready"; listing: Listing; now: number };
+  | { status: "ready"; listing: Listing; now: number; user: User };
 
 export function ListingDetailView({ id }: { id: string }) {
   const t = useMessages().listings;
-  const [state, setState] = useState<DetailState>({ status: "loading" });
+  const { user, loading: authLoading } = useAuthUser();
+  const [result, setResult] = useState<{
+    key: string;
+    state: DetailState;
+  } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const requestKey = user ? `${id}:${user.uid}:${reloadKey}` : "";
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
     getListing(id)
       .then((listing) => {
         if (!active) return;
-        setState(
-          listing
-            ? { status: "ready", listing, now: Date.now() }
+        setResult({
+          key: requestKey,
+          state: listing
+            ? { status: "ready", listing, now: Date.now(), user }
             : { status: "not-found" },
-        );
+        });
       })
       .catch((error) => {
         console.error("İlan yüklenemedi:", error);
-        if (active) setState({ status: "error", quota: isQuotaError(error) });
+        if (active) {
+          setResult({
+            key: requestKey,
+            state: { status: "error", quota: isQuotaError(error) },
+          });
+        }
       });
     return () => {
       active = false;
     };
-  }, [id, reloadKey]);
+  }, [id, user, requestKey]);
+
+  let state: DetailState;
+  if (authLoading) state = { status: "loading" };
+  else if (!user) state = { status: "signed-out" };
+  else state = result?.key === requestKey ? result.state : { status: "loading" };
 
   function retry() {
-    setState({ status: "loading" });
     setReloadKey((key) => key + 1);
+  }
+
+  function handleApplied() {
+    setResult((current) => {
+      if (!current || current.state.status !== "ready") return current;
+      return {
+        ...current,
+        state: {
+          ...current.state,
+          listing: {
+            ...current.state.listing,
+            applicantCount: current.state.listing.applicantCount + 1,
+          },
+        },
+      };
+    });
   }
 
   return (
@@ -66,7 +103,11 @@ export function ListingDetailView({ id }: { id: string }) {
         <ArrowLeft className="size-4" aria-hidden />
         {t.backToListings}
       </Link>
-      <DetailContent state={state} onRetry={retry} />
+      <DetailContent
+        state={state}
+        onRetry={retry}
+        onApplied={handleApplied}
+      />
     </div>
   );
 }
@@ -74,9 +115,11 @@ export function ListingDetailView({ id }: { id: string }) {
 function DetailContent({
   state,
   onRetry,
+  onApplied,
 }: {
   state: DetailState;
   onRetry: () => void;
+  onApplied: () => void;
 }) {
   const t = useMessages().listings;
   const locale = useLocale();
@@ -86,6 +129,20 @@ function DetailContent({
       <p className="py-14 text-center text-sm text-muted-foreground">
         {t.detail.loading}
       </p>
+    );
+  }
+
+  if (state.status === "signed-out") {
+    return (
+      <StatePanel
+        icon={LogIn}
+        title={t.detail.signInTitle}
+        description={t.detail.signInDescription}
+      >
+        <Link href="/login" className={buttonVariants()}>
+          {t.detail.signIn}
+        </Link>
+      </StatePanel>
     );
   }
 
@@ -122,7 +179,7 @@ function DetailContent({
     );
   }
 
-  const { listing, now } = state;
+  const { listing, now, user } = state;
   const expired = isExpired(listing, now);
   const statusLabel =
     expired && listing.status === "open"
@@ -224,7 +281,13 @@ function DetailContent({
             count: listing.applicantCount,
           })}
         </p>
-        {/* Başvur butonu, beceri eşleşmesi ve başvuru durumları #43'te (S1-06) eklenecek. */}
+        <ApplyPanel
+          key={user.uid}
+          listing={listing}
+          expired={expired}
+          user={user}
+          onApplied={onApplied}
+        />
       </aside>
     </div>
   );
