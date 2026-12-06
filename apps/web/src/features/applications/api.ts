@@ -9,6 +9,7 @@ import {
   query,
   serverTimestamp,
   startAfter,
+  Timestamp,
   updateDoc,
   where,
   writeBatch,
@@ -327,7 +328,7 @@ export async function createApplication(
 export async function respondToApplication(
   id: string,
   status: "accepted" | "rejected",
-): Promise<void> {
+): Promise<Timestamp> {
   await updateDoc(doc(applicationsRef, id), {
     status,
     updatedAt: serverTimestamp(),
@@ -335,4 +336,5 @@ export async function respondToApplication(
   applicationCache.delete(id);
   myApplicationsCache.clear();
   incomingApplicationsCache.clear();
+  return Timestamp.now();
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { Timestamp } from "firebase/firestore";
 import { Inbox, LogIn, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -222,11 +221,11 @@ export function IncomingApplicationsView() {
     setFeedback("");
 
     try {
-      await respondToApplication(application.id, decision);
+      const updatedAt = await respondToApplication(application.id, decision);
       updateRow({
         ...application,
         status: decision,
-        updatedAt: Timestamp.now(),
+        updatedAt,
       });
       setPendingDecision(null);
       setFeedback(
