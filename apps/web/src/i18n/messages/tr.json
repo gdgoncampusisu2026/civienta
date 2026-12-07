@@ -17,7 +17,7 @@
       "email": "Okul e-postası",
       "emailPlaceholder": "ad.soyad@stu.istinye.edu.tr",
       "password": "Şifre",
-      "passwordHint": "En az 8 karakter (öneri).",
+      "passwordHint": "En az 6 karakter (8+ önerilir).",
       "confirmPassword": "Şifre (tekrar)"
     },
     "login": {
@@ -67,6 +67,8 @@
     },
     "errors": {
       "missingName": "Lütfen ad soyad gir.",
+      "nameTooLong": "Ad soyad en fazla {max} karakter olabilir.",
+      "schoolOnly": "Yalnızca @stu.istinye.edu.tr okul hesapları kullanılabilir.",
       "invalidEmail": "Yalnızca @stu.istinye.edu.tr uzantılı İstinye Üniversitesi öğrenci e-postası kullanılabilir.",
       "missingPassword": "Lütfen şifreni gir.",
       "weakPassword": "Şifre en az 6 karakter olmalı.",

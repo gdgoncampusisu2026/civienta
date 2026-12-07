@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { displayNameMaxLength } from "@/features/profile/options";
+import { interpolate } from "@/i18n/interpolate";
 import { useMessages } from "@/i18n/provider";
 import { auth } from "@/lib/firebase";
 import {
@@ -72,6 +74,11 @@ export function RegisterForm() {
       return;
     }
 
+    if (trimmedName.length > displayNameMaxLength) {
+      setErrorKey("nameTooLong");
+      return;
+    }
+
     if (!isSchoolEmail(schoolEmail)) {
       setErrorKey("invalidEmail");
       return;
@@ -113,7 +120,9 @@ export function RegisterForm() {
         sendFailed = true;
       }
 
-      router.replace(sendFailed ? "/verify-email?failed=1" : "/verify-email");
+      router.replace(
+        sendFailed ? "/verify-email?failed=1" : "/verify-email?sent=1",
+      );
     } catch (error) {
       redirectingRef.current = false;
       console.error("Kayıt başarısız:", error);
@@ -123,7 +132,7 @@ export function RegisterForm() {
     }
   }
 
-  const nameInvalid = errorKey === "missingName";
+  const nameInvalid = errorKey === "missingName" || errorKey === "nameTooLong";
   const emailDomainError = errorKey === "invalidEmail";
   const emailInvalid = emailDomainError || errorKey === "emailInUse";
   const passwordInvalid = errorKey === "weakPassword";
@@ -152,6 +161,7 @@ export function RegisterForm() {
             id="register-name"
             type="text"
             autoComplete="name"
+            maxLength={displayNameMaxLength}
             placeholder={t.fields.fullNamePlaceholder}
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
@@ -251,7 +261,9 @@ export function RegisterForm() {
             role="alert"
             className="text-sm text-destructive"
           >
-            {t.errors[errorKey]}
+            {errorKey === "nameTooLong"
+              ? interpolate(t.errors.nameTooLong, { max: displayNameMaxLength })
+              : t.errors[errorKey]}
           </p>
         )}
 

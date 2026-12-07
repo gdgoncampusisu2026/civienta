@@ -17,7 +17,7 @@
       "email": "School email",
       "emailPlaceholder": "name.surname@stu.istinye.edu.tr",
       "password": "Password",
-      "passwordHint": "At least 8 characters (recommended).",
+      "passwordHint": "At least 6 characters (8+ recommended).",
       "confirmPassword": "Confirm password"
     },
     "login": {
@@ -67,6 +67,8 @@
     },
     "errors": {
       "missingName": "Please enter your full name.",
+      "nameTooLong": "Full name can be at most {max} characters.",
+      "schoolOnly": "Only @stu.istinye.edu.tr school accounts are allowed.",
       "invalidEmail": "Only Istinye University student emails ending in @stu.istinye.edu.tr are allowed.",
       "missingPassword": "Please enter your password.",
       "weakPassword": "Password must be at least 6 characters.",

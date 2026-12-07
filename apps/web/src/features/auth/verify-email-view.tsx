@@ -31,33 +31,50 @@ export function VerifyEmailView() {
   const { user, loading } = useAuthUser();
 
   const initialSendFailed = searchParams.get("failed") === "1";
+  const initialSent = searchParams.get("sent") === "1";
   const [status, setStatus] = useState<StatusKind>(null);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(
     initialSendFailed ? "generic" : null,
   );
   const [resending, setResending] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  // Kayıt sonrası ilk doğrulama e-postası gönderildiyse 60 sn sayaç başlar; ?sent=1 URL'den temizlenir ki yenilemede sıfırlanmasın.
+  const [cooldown, setCooldown] = useState(
+    initialSent ? RESEND_COOLDOWN_SECONDS : 0,
+  );
   const [checking, setChecking] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const redirectingRef = useRef(false);
 
-  // Yeniden gönderim sonrası 60 sn geri sayım.
+  useEffect(() => {
+    if (initialSent) {
+      router.replace("/verify-email");
+    }
+  }, [initialSent, router]);
+
+  // Yeniden gönderim sonrası her saniye yenilenen 60 sn geri sayım.
   useEffect(() => {
     if (cooldown <= 0) return;
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  // Doğrulanmış okul hesabı varsa doğrudan ilgili sayfaya yönlendir.
+  // Doğrulanmış okul hesabı varsa ilgili sayfaya; okul dışı hesap varsa açıklayıcı nedenle /login'e yönlendir.
   useEffect(() => {
-    if (
-      loading ||
-      checking ||
-      redirectingRef.current ||
-      !isVerifiedSchoolUser(user)
-    ) {
+    if (loading || checking || redirectingRef.current || !user) {
+      return;
+    }
+    if (!isSchoolEmail(user.email)) {
+      redirectingRef.current = true;
+      signOut(auth)
+        .catch((error) => console.error("Okul dışı hesap çıkışı başarısız:", error))
+        .finally(() => {
+          router.replace("/login?reason=school-only");
+        });
+      return;
+    }
+    if (!isVerifiedSchoolUser(user)) {
       return;
     }
     redirectingRef.current = true;
@@ -94,7 +111,7 @@ export function VerifyEmailView() {
 
       if (!isSchoolEmail(auth.currentUser.email)) {
         await signOut(auth);
-        router.replace("/login");
+        router.replace("/login?reason=school-only");
         return;
       }
 
