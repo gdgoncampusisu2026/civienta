@@ -19,8 +19,11 @@ import {
 import { AuthCard } from "./auth-card";
 import { useAuthUser } from "./use-auth-user";
 
+const RESEND_COOLDOWN_SECONDS = 60;
+
 type StatusKind = "sent" | "notYetVerified" | null;
 
+// A-03 · E-postanı doğrula ekranı.
 export function VerifyEmailView() {
   const { auth: t } = useMessages();
   const router = useRouter();
@@ -33,9 +36,19 @@ export function VerifyEmailView() {
     initialSendFailed ? "generic" : null,
   );
   const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [checking, setChecking] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const redirectingRef = useRef(false);
+
+  // Yeniden gönderim sonrası 60 sn geri sayım.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
 
   // Doğrulanmış okul hesabı varsa doğrudan ilgili sayfaya yönlendir.
   useEffect(() => {
@@ -97,13 +110,14 @@ export function VerifyEmailView() {
   }
 
   async function handleResend() {
-    if (!auth.currentUser || resending) return;
+    if (!auth.currentUser || resending || cooldown > 0) return;
     setResending(true);
     setErrorKey(null);
     setStatus(null);
     try {
       await sendEmailVerification(auth.currentUser);
       setStatus("sent");
+      setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       console.error("Doğrulama e-postası yeniden gönderilemedi:", error);
       setErrorKey(mapAuthErrorKey(error));
@@ -163,9 +177,15 @@ export function VerifyEmailView() {
       }
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
-          <MailCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
-          <p>{t.verify.spamNote}</p>
+        <div className="flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm">
+          <MailCheck
+            className="mt-0.5 size-4 shrink-0 text-foreground"
+            aria-hidden
+          />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">{t.verify.helpTitle}</p>
+            <p className="text-muted-foreground">{t.verify.helpBody}</p>
+          </div>
         </div>
 
         {status === "sent" && (
@@ -203,9 +223,13 @@ export function VerifyEmailView() {
             variant="outline"
             className="w-full"
             onClick={handleResend}
-            disabled={busy}
+            disabled={busy || cooldown > 0}
           >
-            {resending ? t.verify.resending : t.verify.resendButton}
+            {resending
+              ? t.verify.resending
+              : cooldown > 0
+                ? interpolate(t.verify.resendCooldown, { seconds: cooldown })
+                : t.verify.resendButton}
           </Button>
         </div>
       </div>

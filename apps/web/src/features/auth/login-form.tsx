@@ -1,10 +1,11 @@
 "use client";
 
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useMessages } from "@/i18n/provider";
 import { auth } from "@/lib/firebase";
 import {
@@ -22,6 +23,7 @@ import { useAuthUser } from "./use-auth-user";
 const inputClass =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50";
 
+// A-01 · Giriş ekranı.
 export function LoginForm() {
   const { auth: t } = useMessages();
   const router = useRouter();
@@ -115,25 +117,18 @@ export function LoginForm() {
     errorKey === "invalidEmail" || errorKey === "invalidCredential";
   const passwordInvalid =
     errorKey === "missingPassword" || errorKey === "invalidCredential";
-  const emailDescribedBy = errorKey
-    ? "login-email-hint login-error"
-    : "login-email-hint";
-  const passwordDescribedBy = passwordInvalid ? "login-error" : undefined;
 
   return (
     <AuthCard
       title={t.login.title}
       description={t.login.description}
       footer={
-        <>
-          {t.login.noAccount}{" "}
-          <Link
-            href="/register"
-            className="font-medium text-foreground hover:underline"
-          >
-            {t.login.registerLink}
-          </Link>
-        </>
+        <Link
+          href="/register"
+          className={`${buttonVariants({ variant: "outline" })} w-full`}
+        >
+          {t.login.registerButton}
+        </Link>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -150,29 +145,15 @@ export function LoginForm() {
             onChange={(event) => setEmail(event.target.value)}
             disabled={submitting}
             aria-invalid={emailInvalid || undefined}
-            aria-describedby={emailDescribedBy}
+            aria-describedby={emailInvalid ? "login-error" : undefined}
             className={inputClass}
           />
-          <p id="login-email-hint" className="text-xs text-muted-foreground">
-            {t.fields.emailHint}
-          </p>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="login-password"
-              className="block text-sm font-medium"
-            >
-              {t.fields.password}
-            </label>
-            <Link
-              href="/forgot-password"
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
-            >
-              {t.login.forgotLink}
-            </Link>
-          </div>
+          <label htmlFor="login-password" className="block text-sm font-medium">
+            {t.fields.password}
+          </label>
           <input
             id="login-password"
             type="password"
@@ -181,15 +162,28 @@ export function LoginForm() {
             onChange={(event) => setPassword(event.target.value)}
             disabled={submitting}
             aria-invalid={passwordInvalid || undefined}
-            aria-describedby={passwordDescribedBy}
+            aria-describedby={passwordInvalid ? "login-error" : undefined}
             className={inputClass}
           />
+          <div>
+            <Link
+              href="/forgot-password"
+              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+            >
+              {t.login.forgotLink}
+            </Link>
+          </div>
         </div>
 
         {errorKey && (
-          <p id="login-error" role="alert" className="text-sm text-destructive">
-            {t.errors[errorKey]}
-          </p>
+          <div
+            id="login-error"
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{t.errors[errorKey]}</span>
+          </div>
         )}
 
         <Button type="submit" className="w-full" disabled={submitting}>

@@ -82,16 +82,9 @@ export function ForgotPasswordForm() {
             onChange={(event) => setEmail(event.target.value)}
             disabled={submitting}
             aria-invalid={errorKey === "invalidEmail" || undefined}
-            aria-describedby={
-              errorKey
-                ? "forgot-email-hint forgot-error"
-                : "forgot-email-hint"
-            }
+            aria-describedby={errorKey ? "forgot-error" : undefined}
             className={inputClass}
           />
-          <p id="forgot-email-hint" className="text-xs text-muted-foreground">
-            {t.fields.emailHint}
-          </p>
         </div>
 
         {sent && (

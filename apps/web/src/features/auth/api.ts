@@ -19,6 +19,7 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 export type AuthErrorKey =
+  | "missingName"
   | "invalidEmail"
   | "missingPassword"
   | "weakPassword"

@@ -12,58 +12,61 @@
   },
   "auth": {
     "fields": {
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Ayşe Yılmaz",
       "email": "School email",
       "emailPlaceholder": "name.surname@stu.istinye.edu.tr",
-      "emailHint": "Only @stu.istinye.edu.tr student email addresses are accepted.",
       "password": "Password",
-      "passwordHint": "At least 6 characters.",
+      "passwordHint": "At least 8 characters (recommended).",
       "confirmPassword": "Confirm password"
     },
     "login": {
       "title": "Sign in",
-      "description": "Sign in with your Istinye University student account to continue.",
-      "forgotLink": "Forgot password?",
+      "description": "Sign in to Civienta with your school email.",
+      "forgotLink": "Forgot password →",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "noAccount": "Don't have an account?",
-      "registerLink": "Create an account"
+      "registerButton": "Don't have an account? Sign up"
     },
     "register": {
-      "title": "Create an account",
-      "description": "Create a Civienta account with your school email.",
-      "submit": "Create account",
+      "title": "Sign up",
+      "description": "Only @stu.istinye.edu.tr addresses are accepted.",
+      "domainError": "You can only sign up with an @stu.istinye.edu.tr school email.",
+      "submit": "Sign up",
       "submitting": "Creating account…",
-      "hasAccount": "Already have an account?",
-      "loginLink": "Sign in"
+      "loginButton": "Already have an account? Sign in"
     },
     "verify": {
       "title": "Verify your email",
       "loading": "Checking your session…",
-      "description": "We sent a verification link to {email}. Open the link in your inbox to continue.",
-      "spamNote": "If you don't see the email, check your spam folder or resend it below.",
+      "description": "We sent a verification link to {email}.",
+      "helpTitle": "Didn't receive the email?",
+      "helpBody": "Check your spam folder and your school's quarantine notification. It may take a few minutes to arrive.",
       "continueButton": "I verified, continue",
       "checking": "Checking…",
-      "resendButton": "Resend verification email",
+      "resendButton": "Resend",
       "resending": "Sending…",
+      "resendCooldown": "Wait {seconds}s to resend",
       "resent": "Verification email resent. Please check your school inbox.",
       "notYetVerified": "Your email does not appear verified yet. Click the link in your email and try again.",
       "sendFailed": "Your account was created, but the verification email could not be sent. Use the button below to try again.",
-      "switchAccount": "Sign in with a different account",
+      "switchAccount": "← Sign in with a different account",
       "signedOutHint": "Sign in with your school account first to verify your email.",
-      "backToLogin": "Back to sign in"
+      "backToLogin": "← Back to sign in"
     },
     "forgot": {
-      "title": "Forgot password",
-      "description": "Enter your school email address and we will send you a link to reset your password.",
-      "submit": "Send reset link",
+      "title": "Reset your password",
+      "description": "Enter your school email and we'll send you a reset link.",
+      "submit": "Send link",
       "submitting": "Sending…",
-      "sent": "Your password reset request was received. Please check your school inbox.",
-      "backToLogin": "Back to sign in"
+      "sent": "If an account exists for this address, a reset link has been sent.",
+      "backToLogin": "← Back to sign in"
     },
     "guard": {
       "checking": "Checking session…"
     },
     "errors": {
+      "missingName": "Please enter your full name.",
       "invalidEmail": "Only Istinye University student emails ending in @stu.istinye.edu.tr are allowed.",
       "missingPassword": "Please enter your password.",
       "weakPassword": "Password must be at least 6 characters.",
