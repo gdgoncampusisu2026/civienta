@@ -6,7 +6,75 @@
     "listings": "Listings",
     "applications": "Applications",
     "notes": "Notes",
-    "profile": "Profile"
+    "profile": "Profile",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "fields": {
+      "email": "School email",
+      "emailPlaceholder": "name.surname@stu.istinye.edu.tr",
+      "emailHint": "Only @stu.istinye.edu.tr student email addresses are accepted.",
+      "password": "Password",
+      "passwordHint": "At least 6 characters.",
+      "confirmPassword": "Confirm password"
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in with your Istinye University student account to continue.",
+      "forgotLink": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create an account"
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "Create a Civienta account with your school email.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "loading": "Checking your session…",
+      "description": "We sent a verification link to {email}. Open the link in your inbox to continue.",
+      "spamNote": "If you don't see the email, check your spam folder or resend it below.",
+      "continueButton": "I verified, continue",
+      "checking": "Checking…",
+      "resendButton": "Resend verification email",
+      "resending": "Sending…",
+      "resent": "Verification email resent. Please check your school inbox.",
+      "notYetVerified": "Your email does not appear verified yet. Click the link in your email and try again.",
+      "sendFailed": "Your account was created, but the verification email could not be sent. Use the button below to try again.",
+      "switchAccount": "Sign in with a different account",
+      "signedOutHint": "Sign in with your school account first to verify your email.",
+      "backToLogin": "Back to sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "description": "Enter your school email address and we will send you a link to reset your password.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sent": "Your password reset request was received. Please check your school inbox.",
+      "backToLogin": "Back to sign in"
+    },
+    "guard": {
+      "checking": "Checking session…"
+    },
+    "errors": {
+      "invalidEmail": "Only Istinye University student emails ending in @stu.istinye.edu.tr are allowed.",
+      "missingPassword": "Please enter your password.",
+      "weakPassword": "Password must be at least 6 characters.",
+      "passwordMismatch": "Passwords do not match.",
+      "invalidCredential": "Incorrect email or password.",
+      "emailInUse": "An account with this school email already exists. Try signing in.",
+      "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+      "networkFailed": "Could not connect. Check your internet connection and try again.",
+      "userDisabled": "This account has been disabled.",
+      "generic": "The request could not be completed. Please try again."
+    }
   },
   "languageSwitch": {
     "label": "Language",

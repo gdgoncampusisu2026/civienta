@@ -6,7 +6,75 @@
     "listings": "İlanlar",
     "applications": "Başvurular",
     "notes": "Notlar",
-    "profile": "Profil"
+    "profile": "Profil",
+    "signIn": "Giriş yap",
+    "signOut": "Çıkış yap"
+  },
+  "auth": {
+    "fields": {
+      "email": "Okul e-postası",
+      "emailPlaceholder": "ad.soyad@stu.istinye.edu.tr",
+      "emailHint": "Yalnızca @stu.istinye.edu.tr uzantılı öğrenci adresleri kabul edilir.",
+      "password": "Şifre",
+      "passwordHint": "En az 6 karakter.",
+      "confirmPassword": "Şifre (tekrar)"
+    },
+    "login": {
+      "title": "Giriş yap",
+      "description": "Civienta'ya devam etmek için İstinye Üniversitesi öğrenci hesabınla giriş yap.",
+      "forgotLink": "Şifremi unuttum",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor…",
+      "noAccount": "Hesabın yok mu?",
+      "registerLink": "Kayıt ol"
+    },
+    "register": {
+      "title": "Kayıt ol",
+      "description": "Okul e-postanla yeni bir Civienta hesabı oluştur.",
+      "submit": "Kayıt ol",
+      "submitting": "Hesap oluşturuluyor…",
+      "hasAccount": "Zaten hesabın var mı?",
+      "loginLink": "Giriş yap"
+    },
+    "verify": {
+      "title": "E-postanı doğrula",
+      "loading": "Oturum durumu kontrol ediliyor…",
+      "description": "{email} adresine doğrulama bağlantısı gönderdik. Devam etmek için e-postandaki bağlantıya tıkla.",
+      "spamNote": "E-postayı göremiyorsan gereksiz (spam) klasörünü kontrol et veya aşağıdan yeniden gönder.",
+      "continueButton": "Doğruladım, devam et",
+      "checking": "Kontrol ediliyor…",
+      "resendButton": "Doğrulama e-postasını yeniden gönder",
+      "resending": "Gönderiliyor…",
+      "resent": "Doğrulama e-postası yeniden gönderildi. Okul e-posta kutunu kontrol et.",
+      "notYetVerified": "E-posta adresin henüz doğrulanmamış görünüyor. Bağlantıya tıkladıktan sonra tekrar dene.",
+      "sendFailed": "Hesabın oluşturuldu ancak doğrulama e-postası gönderilemedi. Aşağıdaki düğmeyle yeniden deneyebilirsin.",
+      "switchAccount": "Farklı hesapla giriş yap",
+      "signedOutHint": "E-posta doğrulamak için önce okul hesabınla giriş yapmalısın.",
+      "backToLogin": "Giriş ekranına dön"
+    },
+    "forgot": {
+      "title": "Şifremi unuttum",
+      "description": "Okul e-posta adresini gir; şifreni sıfırlaman için bağlantı gönderelim.",
+      "submit": "Sıfırlama bağlantısı gönder",
+      "submitting": "Gönderiliyor…",
+      "sent": "Şifre sıfırlama isteğin alındı. Okul e-posta kutunu kontrol et.",
+      "backToLogin": "Giriş ekranına dön"
+    },
+    "guard": {
+      "checking": "Oturum kontrol ediliyor…"
+    },
+    "errors": {
+      "invalidEmail": "Yalnızca @stu.istinye.edu.tr uzantılı İstinye Üniversitesi öğrenci e-postası kullanılabilir.",
+      "missingPassword": "Lütfen şifreni gir.",
+      "weakPassword": "Şifre en az 6 karakter olmalı.",
+      "passwordMismatch": "Şifreler eşleşmiyor.",
+      "invalidCredential": "E-posta veya şifre hatalı.",
+      "emailInUse": "Bu okul e-postasıyla zaten bir hesap var. Giriş yapmayı dene.",
+      "tooManyRequests": "Çok fazla deneme yapıldı. Bir süre bekleyip tekrar dene.",
+      "networkFailed": "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.",
+      "userDisabled": "Bu hesap devre dışı bırakılmış.",
+      "generic": "İşlem tamamlanamadı. Lütfen tekrar dene."
+    }
   },
   "languageSwitch": {
     "label": "Dil",
