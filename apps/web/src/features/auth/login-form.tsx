@@ -32,7 +32,12 @@ export function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
+  // Beyaz listeli yönlendirme nedeni (rastgele metin basılmaz).
+  const initialReasonError: AuthErrorKey | null =
+    searchParams.get("reason") === "school-only" ? "schoolOnly" : null;
+  const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(
+    initialReasonError,
+  );
   const [submitting, setSubmitting] = useState(false);
   // Submit içinde yönlendirme sürerken useEffect'in ikinci kez getPostLoginRoute okumasını önler.
   const redirectingRef = useRef(false);

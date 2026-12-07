@@ -20,6 +20,8 @@ export function isPublicPath(pathname: string): boolean {
 
 export type AuthErrorKey =
   | "missingName"
+  | "nameTooLong"
+  | "schoolOnly"
   | "invalidEmail"
   | "missingPassword"
   | "weakPassword"
@@ -64,7 +66,9 @@ export function consumeManualSignOut(): boolean {
 
 // Giriş sonrası açık yönlendirmeyi (open redirect) engelleyen dahili rota kontrolü.
 export function safeNextPath(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  if (!next || next.length > 2048 || !next.startsWith("/") || next.startsWith("//")) {
+    return null;
+  }
   if (UNSAFE_NEXT_PATTERN.test(next)) return null;
 
   let parsed: URL;
