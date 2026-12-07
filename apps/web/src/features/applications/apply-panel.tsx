@@ -140,7 +140,9 @@ export function ApplyPanel({
         >
           {interpolate(t.panel.appliedBadge, { status: statusText })}
         </span>
-        <p className="text-xs text-muted-foreground">{t.panel.appliedHint}</p>
+        {appState.application.status === "pending" && (
+          <p className="text-xs text-muted-foreground">{t.panel.appliedHint}</p>
+        )}
       </div>
     );
   }
