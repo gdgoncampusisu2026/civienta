@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { EmulatorSignIn } from "@/features/auth/emulator-sign-in";
 import { LanguageSwitch } from "@/i18n/language-switch";
 import { I18nProvider } from "@/i18n/provider";
@@ -47,13 +48,9 @@ export default async function RootLayout({
               </Link>
               <div className="flex items-center gap-2.5 text-sm text-muted-foreground sm:gap-4">
                 {navLinks.map(({ href, label }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="hover:text-foreground"
-                  >
+                  <NavLink key={href} href={href}>
                     {label}
-                  </Link>
+                  </NavLink>
                 ))}
                 <LanguageSwitch />
               </div>
