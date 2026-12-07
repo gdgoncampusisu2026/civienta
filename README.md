@@ -45,6 +45,14 @@ Anyone can read the code, issues and pull requests ([why](docs/decisions/003-pub
    - To test the Firestore rules, stop the running emulator with `Ctrl+C` and run `npm run test:rules` from the repository root. The command starts and stops the test emulator automatically.
 4. `services/ai`: Python environment and run command (later, not in Sprint 0).
 
+### Test sign-in with Firebase
+
+Copy `apps/web/env.example` to `apps/web/.env.local` if needed.
+Set `NEXT_PUBLIC_USE_EMULATORS=false` and fill in the six
+`NEXT_PUBLIC_FIREBASE_*` values from your Firebase web app settings.
+Restart `npm run dev` from `apps/web` and open `/login`.
+Keep `.env.local` out of Git.
+
 ## Contributing
 
 1. Pick a task from the board. One task = one issue = one branch = one PR.
