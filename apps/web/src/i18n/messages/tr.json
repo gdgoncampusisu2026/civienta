@@ -28,6 +28,13 @@
       "submitting": "Giriş yapılıyor…",
       "registerButton": "Hesabın yok mu? Kayıt ol"
     },
+    "microsoft": {
+      "button": "Microsoft ile giriş yap",
+      "submitting": "Microsoft penceresi açılıyor…",
+      "hint": "Okul numaranla giriş yap (ör. 1234567@stu.istinye.edu.tr).",
+      "notConfiguredHint": "Microsoft ile giriş şu an yapılandırılmamış.",
+      "divider": "veya"
+    },
     "register": {
       "title": "Kayıt ol",
       "description": "Yalnızca @stu.istinye.edu.tr adresleri kabul edilir.",
@@ -78,6 +85,11 @@
       "tooManyRequests": "Çok fazla deneme yapıldı. Bir süre bekleyip tekrar dene.",
       "networkFailed": "Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.",
       "userDisabled": "Bu hesap devre dışı bırakılmış.",
+      "microsoftNotConfigured": "Microsoft ile giriş şu an yapılandırılmamış.",
+      "popupClosed": "Giriş penceresi kapatıldı. Tekrar deneyebilirsin.",
+      "popupBlocked": "Tarayıcı giriş penceresini engelledi. Pop-up izni verip tekrar dene.",
+      "accountExistsDifferentCredential": "Bu okul e-postasıyla daha önce farklı bir yöntemle hesap oluşturulmuş. E-posta ve şifreyle giriş yapmayı dene.",
+      "microsoftUnavailable": "Microsoft ile giriş şu an kullanılamıyor. Lütfen daha sonra tekrar dene.",
       "generic": "İşlem tamamlanamadı. Lütfen tekrar dene."
     }
   },

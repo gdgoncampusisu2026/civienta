@@ -1,6 +1,6 @@
 "use client";
 
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,9 +15,11 @@ import {
   mapAuthErrorKey,
   normalizeSchoolEmail,
   safeNextPath,
+  signInWithMicrosoft,
   type AuthErrorKey,
 } from "./api";
 import { AuthCard } from "./auth-card";
+import { MicrosoftSignInButton } from "./microsoft-sign-in-button";
 import { useAuthUser } from "./use-auth-user";
 
 const inputClass =
@@ -39,6 +41,7 @@ export function LoginForm() {
     initialReasonError,
   );
   const [submitting, setSubmitting] = useState(false);
+  const [microsoftBusy, setMicrosoftBusy] = useState(false);
   // Submit içinde yönlendirme sürerken useEffect'in ikinci kez getPostLoginRoute okumasını önler.
   const redirectingRef = useRef(false);
 
@@ -49,6 +52,7 @@ export function LoginForm() {
     if (
       loading ||
       submitting ||
+      microsoftBusy ||
       redirectingRef.current ||
       !isVerifiedSchoolUser(user)
     ) {
@@ -69,7 +73,38 @@ export function LoginForm() {
     return () => {
       active = false;
     };
-  }, [user, loading, submitting, router, nextParam]);
+  }, [user, loading, submitting, microsoftBusy, router, nextParam]);
+
+  async function handleMicrosoftSignIn() {
+    if (submitting || microsoftBusy) return;
+    redirectingRef.current = true;
+    setMicrosoftBusy(true);
+    setErrorKey(null);
+
+    try {
+      const signedInUser = await signInWithMicrosoft();
+      await signedInUser.reload();
+      await signedInUser.getIdTokenResult(true);
+
+      if (!isSchoolEmail(signedInUser.email)) {
+        await signOut(auth);
+        redirectingRef.current = false;
+        setErrorKey("schoolOnly");
+        return;
+      }
+
+      const route = await getPostLoginRoute(signedInUser.uid);
+      router.replace(
+        route === "/onboarding" ? "/onboarding" : (nextParam ?? route),
+      );
+    } catch (error) {
+      redirectingRef.current = false;
+      console.error("Microsoft ile giriş başarısız:", error);
+      setErrorKey(mapAuthErrorKey(error));
+    } finally {
+      setMicrosoftBusy(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -136,7 +171,14 @@ export function LoginForm() {
         </Link>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <div className="space-y-4">
+        <MicrosoftSignInButton
+          busy={microsoftBusy}
+          disabled={submitting}
+          onClick={handleMicrosoftSignIn}
+        />
+
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="login-email" className="block text-sm font-medium">
             {t.fields.email}
@@ -191,10 +233,15 @@ export function LoginForm() {
           </div>
         )}
 
-        <Button type="submit" className="w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={submitting || microsoftBusy}
+        >
           {submitting ? t.login.submitting : t.login.submit}
         </Button>
       </form>
+      </div>
     </AuthCard>
   );
 }

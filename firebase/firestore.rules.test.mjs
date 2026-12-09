@@ -46,6 +46,23 @@ test('doğrulanmış okul hesabı profil okuyabilir ve profilleri listeleyebilir
   assert.equal(users.size, 1);
 });
 
+test('Microsoft sağlayıcısıyla giren okul hesabı email_verified false olsa da okuyabilir ve kendi profilini yazabilir', async () => {
+  const msDb = environment.authenticatedContext(newUserId, {
+    email: '220911758@stu.istinye.edu.tr',
+    email_verified: false,
+    firebase: { sign_in_provider: 'microsoft.com' },
+  }).firestore();
+
+  const existing = await assertSucceeds(getDoc(doc(msDb, 'users', ownerId)));
+  assert.deepEqual(existing.data(), ownerProfile);
+  const users = await assertSucceeds(getDocs(collection(msDb, 'users')));
+  assert.equal(users.size, 1);
+
+  const ownProfile = doc(msDb, 'users', newUserId);
+  await assertSucceeds(setDoc(ownProfile, newProfile));
+  await assertSucceeds(updateDoc(ownProfile, { bio: 'Microsoft giriş testi' }));
+});
+
 test('oturum açmayan kullanıcı profilleri okuyamaz veya listeleyemez', async () => {
   const db = environment.unauthenticatedContext().firestore();
   await assertFails(getDoc(doc(db, 'users', ownerId)));
@@ -59,6 +76,22 @@ const invalidSchoolAccounts = [
   ['doğrulanmamış e-posta', { email: ownerEmail, email_verified: false }],
   ['eksik doğrulama alanı', { email: ownerEmail }],
   ['eksik e-posta', { email_verified: true }],
+  [
+    'Microsoft okul dışı adres',
+    {
+      email: 'disari@gmail.com',
+      email_verified: false,
+      firebase: { sign_in_provider: 'microsoft.com' },
+    },
+  ],
+  [
+    'Microsoft personel adresi',
+    {
+      email: 'personel@istinye.edu.tr',
+      email_verified: false,
+      firebase: { sign_in_provider: 'microsoft.com' },
+    },
+  ],
 ];
 
 for (const [description, claims] of invalidSchoolAccounts) {
