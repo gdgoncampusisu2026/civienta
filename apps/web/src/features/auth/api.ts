@@ -1,10 +1,16 @@
-import type { User } from "firebase/auth";
+import { OAuthProvider, signInWithPopup, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 
 const SCHOOL_EMAIL_REGEX = /^[^@\s]+@stu\.istinye\.edu\.tr$/;
 const SAFE_ORIGIN = "https://civienta.local";
 const UNSAFE_NEXT_PATTERN = /[\\\u0000-\u001F\u007F]|%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i;
+
+// Tenant kimliği koda gömülmez; ortam değişkeninden okunur.
+const MICROSOFT_TENANT_ID =
+  process.env.NEXT_PUBLIC_MICROSOFT_TENANT_ID?.trim() || "";
+
+export const isMicrosoftLoginConfigured = Boolean(MICROSOFT_TENANT_ID);
 
 export const PUBLIC_PATHS = new Set([
   "/",
@@ -31,6 +37,11 @@ export type AuthErrorKey =
   | "tooManyRequests"
   | "networkFailed"
   | "userDisabled"
+  | "microsoftNotConfigured"
+  | "popupClosed"
+  | "popupBlocked"
+  | "accountExistsDifferentCredential"
+  | "microsoftUnavailable"
   | "generic";
 
 export function normalizeSchoolEmail(email: string): string {
@@ -43,8 +54,32 @@ export function isSchoolEmail(email: string | null | undefined): boolean {
 }
 
 // Korumalı sayfalar ve Firestore kurallarıyla uyumlu okul hesabı kontrolü.
-export function isVerifiedSchoolUser(user: User | null): user is User {
-  return Boolean(user && user.emailVerified && isSchoolEmail(user.email));
+// Tek-kiracı Microsoft Entra girişinde email_verified false gelebildiğinden yalnız sign_in_provider === "microsoft.com" kabul edilir.
+export function isVerifiedSchoolUser(
+  user: User | null,
+  signInProvider?: string | null,
+): user is User {
+  if (!user || !isSchoolEmail(user.email)) return false;
+  return user.emailVerified || signInProvider === "microsoft.com";
+}
+
+// Tek-kiracı (single-tenant) Microsoft Entra pop-up girişi.
+export async function signInWithMicrosoft(): Promise<User> {
+  if (!MICROSOFT_TENANT_ID) {
+    throw { code: "civienta/microsoft-not-configured" };
+  }
+
+  const provider = new OAuthProvider("microsoft.com");
+  provider.setCustomParameters({
+    tenant: MICROSOFT_TENANT_ID,
+    prompt: "select_account",
+  });
+  provider.addScope("openid");
+  provider.addScope("profile");
+  provider.addScope("email");
+
+  const result = await signInWithPopup(auth, provider);
+  return result.user;
 }
 
 let manualSignOutPending = false;
@@ -112,6 +147,18 @@ export function authErrorCode(error: unknown): string {
 // Firebase Auth hata kodlarını kullanıcı dostu i18n anahtarlarına eşler.
 export function mapAuthErrorKey(error: unknown): AuthErrorKey {
   switch (authErrorCode(error)) {
+    case "civienta/microsoft-not-configured":
+      return "microsoftNotConfigured";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "popupClosed";
+    case "auth/popup-blocked":
+      return "popupBlocked";
+    case "auth/account-exists-with-different-credential":
+      return "accountExistsDifferentCredential";
+    case "auth/operation-not-allowed":
+    case "auth/unauthorized-domain":
+      return "microsoftUnavailable";
     case "auth/invalid-credential":
     case "auth/wrong-password":
     case "auth/user-not-found":

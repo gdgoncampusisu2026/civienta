@@ -16,10 +16,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { auth: t } = useMessages();
-  const { user, loading } = useAuthUser();
+  const { user, signInProvider, loading } = useAuthUser();
 
   const publicRoute = isPublicPath(pathname);
-  const verifiedSchool = isVerifiedSchoolUser(user);
+  const verifiedSchool = isVerifiedSchoolUser(user, signInProvider);
 
   useEffect(() => {
     if (publicRoute) {

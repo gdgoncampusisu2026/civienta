@@ -20,12 +20,12 @@ export function NavAuthAction() {
   const { nav } = useMessages();
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading } = useAuthUser();
+  const { user, signInProvider, loading } = useAuthUser();
   const [signingOut, setSigningOut] = useState(false);
 
   if (loading) return null;
 
-  if (isVerifiedSchoolUser(user)) {
+  if (isVerifiedSchoolUser(user, signInProvider)) {
     async function handleSignOut() {
       if (signingOut) return;
       setSigningOut(true);

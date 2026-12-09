@@ -28,6 +28,13 @@
       "submitting": "Signing in…",
       "registerButton": "Don't have an account? Sign up"
     },
+    "microsoft": {
+      "button": "Sign in with Microsoft",
+      "submitting": "Opening Microsoft sign-in…",
+      "hint": "Sign in with your student number (e.g. 1234567@stu.istinye.edu.tr).",
+      "notConfiguredHint": "Microsoft sign-in is not configured yet.",
+      "divider": "or"
+    },
     "register": {
       "title": "Sign up",
       "description": "Only @stu.istinye.edu.tr addresses are accepted.",
@@ -78,6 +85,11 @@
       "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
       "networkFailed": "Could not connect. Check your internet connection and try again.",
       "userDisabled": "This account has been disabled.",
+      "microsoftNotConfigured": "Microsoft sign-in is not configured yet.",
+      "popupClosed": "The sign-in window was closed. You can try again.",
+      "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+      "accountExistsDifferentCredential": "An account already exists with this school email using a different sign-in method. Try signing in with email and password.",
+      "microsoftUnavailable": "Microsoft sign-in is currently unavailable. Please try again later.",
       "generic": "The request could not be completed. Please try again."
     }
   },
