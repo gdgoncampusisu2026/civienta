@@ -28,7 +28,7 @@ export function VerifyEmailView() {
   const { auth: t } = useMessages();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading } = useAuthUser();
+  const { user, signInProvider, loading } = useAuthUser();
 
   const initialSendFailed = searchParams.get("failed") === "1";
   const initialSent = searchParams.get("sent") === "1";
@@ -74,7 +74,7 @@ export function VerifyEmailView() {
         });
       return;
     }
-    if (!isVerifiedSchoolUser(user)) {
+    if (!isVerifiedSchoolUser(user, signInProvider)) {
       return;
     }
     redirectingRef.current = true;
@@ -89,7 +89,7 @@ export function VerifyEmailView() {
     return () => {
       active = false;
     };
-  }, [user, loading, checking, router]);
+  }, [user, signInProvider, loading, checking, router]);
 
   async function handleCheckVerified() {
     if (!auth.currentUser || checking) return;

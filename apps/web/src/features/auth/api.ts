@@ -54,13 +54,13 @@ export function isSchoolEmail(email: string | null | undefined): boolean {
 }
 
 // Korumalı sayfalar ve Firestore kurallarıyla uyumlu okul hesabı kontrolü.
-// Tek-kiracı Microsoft Entra girişinde email_verified false gelebildiğinden microsoft.com sağlayıcısı doğrulanmış sayılır.
-export function isVerifiedSchoolUser(user: User | null): user is User {
+// Tek-kiracı Microsoft Entra girişinde email_verified false gelebildiğinden yalnız sign_in_provider === "microsoft.com" kabul edilir.
+export function isVerifiedSchoolUser(
+  user: User | null,
+  signInProvider?: string | null,
+): user is User {
   if (!user || !isSchoolEmail(user.email)) return false;
-  const isMicrosoft = user.providerData.some(
-    (provider) => provider.providerId === "microsoft.com",
-  );
-  return user.emailVerified || isMicrosoft;
+  return user.emailVerified || signInProvider === "microsoft.com";
 }
 
 // Tek-kiracı (single-tenant) Microsoft Entra pop-up girişi.
@@ -77,7 +77,6 @@ export async function signInWithMicrosoft(): Promise<User> {
   provider.addScope("openid");
   provider.addScope("profile");
   provider.addScope("email");
-  provider.addScope("User.Read");
 
   const result = await signInWithPopup(auth, provider);
   return result.user;
@@ -102,12 +101,7 @@ export function consumeManualSignOut(): boolean {
 
 // Giriş sonrası açık yönlendirmeyi (open redirect) engelleyen dahili rota kontrolü.
 export function safeNextPath(next: string | null | undefined): string | null {
-  if (
-    !next ||
-    next.length > 2048 ||
-    !next.startsWith("/") ||
-    next.startsWith("//")
-  ) {
+  if (!next || next.length > 2048 || !next.startsWith("/") || next.startsWith("//")) {
     return null;
   }
   if (UNSAFE_NEXT_PATTERN.test(next)) return null;

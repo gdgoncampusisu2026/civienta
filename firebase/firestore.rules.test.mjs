@@ -92,6 +92,14 @@ const invalidSchoolAccounts = [
       firebase: { sign_in_provider: 'microsoft.com' },
     },
   ],
+  [
+    'Microsoft dışı sağlayıcı (doğrulanmamış okul e-postası)',
+    {
+      email: ownerEmail,
+      email_verified: false,
+      firebase: { sign_in_provider: 'google.com' },
+    },
+  ],
 ];
 
 for (const [description, claims] of invalidSchoolAccounts) {

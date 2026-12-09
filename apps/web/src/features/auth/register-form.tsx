@@ -34,7 +34,7 @@ const inputClass =
 export function RegisterForm() {
   const { auth: t } = useMessages();
   const router = useRouter();
-  const { user, loading } = useAuthUser();
+  const { user, signInProvider, loading } = useAuthUser();
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -51,7 +51,7 @@ export function RegisterForm() {
       submitting ||
       microsoftBusy ||
       redirectingRef.current ||
-      !isVerifiedSchoolUser(user)
+      !isVerifiedSchoolUser(user, signInProvider)
     ) {
       return;
     }
@@ -67,7 +67,7 @@ export function RegisterForm() {
     return () => {
       active = false;
     };
-  }, [user, loading, submitting, microsoftBusy, router]);
+  }, [user, signInProvider, loading, submitting, microsoftBusy, router]);
 
   async function handleMicrosoftSignIn() {
     if (submitting || microsoftBusy) return;
@@ -194,128 +194,133 @@ export function RegisterForm() {
         />
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="space-y-1.5">
-          <label htmlFor="register-name" className="block text-sm font-medium">
-            {t.fields.fullName}
-          </label>
-          <input
-            id="register-name"
-            type="text"
-            autoComplete="name"
-            maxLength={displayNameMaxLength}
-            placeholder={t.fields.fullNamePlaceholder}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            disabled={submitting}
-            aria-invalid={nameInvalid || undefined}
-            aria-describedby={nameInvalid ? "register-error" : undefined}
-            className={inputClass}
-          />
-        </div>
+          <div className="space-y-1.5">
+            <label htmlFor="register-name" className="block text-sm font-medium">
+              {t.fields.fullName}
+            </label>
+            <input
+              id="register-name"
+              type="text"
+              autoComplete="name"
+              maxLength={displayNameMaxLength}
+              placeholder={t.fields.fullNamePlaceholder}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              disabled={submitting}
+              aria-invalid={nameInvalid || undefined}
+              aria-describedby={nameInvalid ? "register-error" : undefined}
+              className={inputClass}
+            />
+          </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="register-email" className="block text-sm font-medium">
-            {t.fields.email}
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            autoComplete="email"
-            placeholder={t.fields.emailPlaceholder}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            disabled={submitting}
-            aria-invalid={emailInvalid || undefined}
-            aria-describedby={
-              emailDomainError
-                ? "register-email-error"
-                : errorKey === "emailInUse"
-                  ? "register-error"
-                  : undefined
-            }
-            className={inputClass}
-          />
-          {emailDomainError && (
-            <p
-              id="register-email-error"
-              role="alert"
-              className="text-xs text-destructive"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-email"
+              className="block text-sm font-medium"
             >
-              {t.register.domainError}
+              {t.fields.email}
+            </label>
+            <input
+              id="register-email"
+              type="email"
+              autoComplete="email"
+              placeholder={t.fields.emailPlaceholder}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={submitting}
+              aria-invalid={emailInvalid || undefined}
+              aria-describedby={
+                emailDomainError
+                  ? "register-email-error"
+                  : errorKey === "emailInUse"
+                    ? "register-error"
+                    : undefined
+              }
+              className={inputClass}
+            />
+            {emailDomainError && (
+              <p
+                id="register-email-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
+                {t.register.domainError}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-password"
+              className="block text-sm font-medium"
+            >
+              {t.fields.password}
+            </label>
+            <input
+              id="register-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={submitting}
+              aria-invalid={passwordInvalid || undefined}
+              aria-describedby={
+                passwordInvalid
+                  ? "register-password-hint register-error"
+                  : "register-password-hint"
+              }
+              className={inputClass}
+            />
+            <p
+              id="register-password-hint"
+              className="text-xs text-muted-foreground"
+            >
+              {t.fields.passwordHint}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-password-confirm"
+              className="block text-sm font-medium"
+            >
+              {t.fields.confirmPassword}
+            </label>
+            <input
+              id="register-password-confirm"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              disabled={submitting}
+              aria-invalid={confirmInvalid || undefined}
+              aria-describedby={confirmInvalid ? "register-error" : undefined}
+              className={inputClass}
+            />
+          </div>
+
+          {showFormError && (
+            <p
+              id="register-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {errorKey === "nameTooLong"
+                ? interpolate(t.errors.nameTooLong, {
+                    max: displayNameMaxLength,
+                  })
+                : t.errors[errorKey]}
             </p>
           )}
-        </div>
 
-        <div className="space-y-1.5">
-          <label
-            htmlFor="register-password"
-            className="block text-sm font-medium"
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitting || microsoftBusy}
           >
-            {t.fields.password}
-          </label>
-          <input
-            id="register-password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            disabled={submitting}
-            aria-invalid={passwordInvalid || undefined}
-            aria-describedby={
-              passwordInvalid
-                ? "register-password-hint register-error"
-                : "register-password-hint"
-            }
-            className={inputClass}
-          />
-          <p
-            id="register-password-hint"
-            className="text-xs text-muted-foreground"
-          >
-            {t.fields.passwordHint}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="register-password-confirm"
-            className="block text-sm font-medium"
-          >
-            {t.fields.confirmPassword}
-          </label>
-          <input
-            id="register-password-confirm"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            disabled={submitting}
-            aria-invalid={confirmInvalid || undefined}
-            aria-describedby={confirmInvalid ? "register-error" : undefined}
-            className={inputClass}
-          />
-        </div>
-
-        {showFormError && (
-          <p
-            id="register-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
-            {errorKey === "nameTooLong"
-              ? interpolate(t.errors.nameTooLong, { max: displayNameMaxLength })
-              : t.errors[errorKey]}
-          </p>
-        )}
-
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={submitting || microsoftBusy}
-        >
-          {submitting ? t.register.submitting : t.register.submit}
-        </Button>
-      </form>
+            {submitting ? t.register.submitting : t.register.submit}
+          </Button>
+        </form>
       </div>
     </AuthCard>
   );

@@ -30,7 +30,7 @@ export function LoginForm() {
   const { auth: t } = useMessages();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading } = useAuthUser();
+  const { user, signInProvider, loading } = useAuthUser();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,7 +54,7 @@ export function LoginForm() {
       submitting ||
       microsoftBusy ||
       redirectingRef.current ||
-      !isVerifiedSchoolUser(user)
+      !isVerifiedSchoolUser(user, signInProvider)
     ) {
       return;
     }
@@ -73,7 +73,7 @@ export function LoginForm() {
     return () => {
       active = false;
     };
-  }, [user, loading, submitting, microsoftBusy, router, nextParam]);
+  }, [user, signInProvider, loading, submitting, microsoftBusy, router, nextParam]);
 
   async function handleMicrosoftSignIn() {
     if (submitting || microsoftBusy) return;
@@ -179,68 +179,71 @@ export function LoginForm() {
         />
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="space-y-1.5">
-          <label htmlFor="login-email" className="block text-sm font-medium">
-            {t.fields.email}
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            placeholder={t.fields.emailPlaceholder}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            disabled={submitting}
-            aria-invalid={emailInvalid || undefined}
-            aria-describedby={emailInvalid ? "login-error" : undefined}
-            className={inputClass}
-          />
-        </div>
+          <div className="space-y-1.5">
+            <label htmlFor="login-email" className="block text-sm font-medium">
+              {t.fields.email}
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              placeholder={t.fields.emailPlaceholder}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={submitting}
+              aria-invalid={emailInvalid || undefined}
+              aria-describedby={emailInvalid ? "login-error" : undefined}
+              className={inputClass}
+            />
+          </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="login-password" className="block text-sm font-medium">
-            {t.fields.password}
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            disabled={submitting}
-            aria-invalid={passwordInvalid || undefined}
-            aria-describedby={passwordInvalid ? "login-error" : undefined}
-            className={inputClass}
-          />
-          <div>
-            <Link
-              href="/forgot-password"
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium"
             >
-              {t.login.forgotLink}
-            </Link>
+              {t.fields.password}
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={submitting}
+              aria-invalid={passwordInvalid || undefined}
+              aria-describedby={passwordInvalid ? "login-error" : undefined}
+              className={inputClass}
+            />
+            <div>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+              >
+                {t.login.forgotLink}
+              </Link>
+            </div>
           </div>
-        </div>
 
-        {errorKey && (
-          <div
-            id="login-error"
-            role="alert"
-            className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+          {errorKey && (
+            <div
+              id="login-error"
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+            >
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{t.errors[errorKey]}</span>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={submitting || microsoftBusy}
           >
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{t.errors[errorKey]}</span>
-          </div>
-        )}
-
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={submitting || microsoftBusy}
-        >
-          {submitting ? t.login.submitting : t.login.submit}
-        </Button>
-      </form>
+            {submitting ? t.login.submitting : t.login.submit}
+          </Button>
+        </form>
       </div>
     </AuthCard>
   );
